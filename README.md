@@ -1,6 +1,6 @@
 # Learning Zone
 
-A Maths and English learning app for Class 2 to 5.
+A Maths and English learning app for Class 2 to 7.
 
 **Built by Gnaneswar.**
 
