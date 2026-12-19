@@ -1578,6 +1578,58 @@ Object.assign(M_,{
 ADV[6]={mul:['longMul'],div:['longDiv'],integers:['intAdd','intSub'],hcf:['tree','ladder'],ratio:['ratioS','unitary'],dec:['decMul','decDiv'],alg:['algWrite','algValue']};
 ADV[7]={integers:['intMul','intDiv'],equations:['eqBalance','eqTrans','eqGraph'],poly:['polyIntro','polyValue','linGraph','quadGraph','family'],percent:['pctOf','profitM','siM'],exponents:['expand','powLaws'],frac:['fracMul','fracDiv'],geometry:['angPair','triSum'],data:['meanM','medianM','modeM']};
 Object.assign(ADV_LABEL,{integers:'Integers',ratio:'Ratio and proportion',alg:'Algebra basics',equations:'Simple equations',poly:'Polynomials and graphs',percent:'Percentage and money',exponents:'Exponents and powers',geometry:'Lines and angles',data:'Data handling'});
+/* ---- Class 7: what to learn before polynomials ---- */
+const PV_SIT=[['Ravi has some marbles. Sita has 5 more than Ravi.','x','x + 5','the number of Ravi’s marbles','5'],['A pen costs some rupees. A box costs ₹20 more.','p','p + 20','the cost of a pen','20'],
+  ['A bus has some passengers. 7 get off.','n','n − 7','the number of passengers','7'],['Each packet has some biscuits. There are 4 packets.','b','4b','biscuits in one packet','4'],
+  ['Meena is some years old. Her mother is 3 times as old, plus 2 years.','m','3m + 2','Meena’s age','3 and 2'],['A square has a side of some cm. Its perimeter is 4 times the side.','s','4s','the side of the square','4'],
+  ['Kiran saved some rupees each week for 6 weeks.','r','6r','the money saved each week','6'],['A rope is some metres long. 3 metres are cut off.','l','l − 3','the length of the rope','3'],
+  ['Some children share 30 sweets equally.','k','30 ÷ k','the number of children','30'],['A rectangle is some cm wide and 8 cm long.','w','8w','the width','8']];
+function mPreVar(c,i){const [s,v,e,mean,k]=i!=null?PV_SIT[i]:pick(PV_SIT);
+  return {problem:s,vis:`<div class="fbs"><div class="ewrd poly" data-s="2">${esc(e)}</div><div class="fbox" data-s="3"><span class="r-verb">variable: ${esc(v)}</span><span class="r-aux">constant: ${esc(k)}</span></div></div>`,
+    steps:[`Read: "${s}" One number is not known.`,`Use a letter for the unknown number: let **${v}** = ${mean}.`,`Write it in algebra: **${e}**.`,`**${v}** is a **variable**: its value can change. ${k} ${k.includes('and')?'are':'is a'} **constant${k.includes('and')?'s':''}**: fixed numbers that never change.`,
+      'In a polynomial the letter is usually x, and every term is a constant times a power of x.']};}
+function randTerms(){const vs=shuffle(['x','y','a','b']).slice(0,2),T=[[rand(2,9),vs[0]],[pick([-1,1])*rand(1,9),vs[1]],[pick([-1,1])*rand(1,12),'']];return T;}
+const tStr=([a,v],first)=>{const A=Math.abs(a),body=v?(A===1?'':A)+v:String(A);return first?(a<0?'−':'')+body:(a<0?' − ':' + ')+body;};
+const exprStr=T=>T.map((t,i)=>tStr(t,i===0)).join('');
+function mPreTerms(c){const T=randTerms();const rows=T.map(([a,v])=>({c:[tStr([a,v],true),sI(a),v||'— (constant)'],s:2}));
+  return {problem:exprStr(T),vis:`<div class="fbs"><div class="ewrd poly">${T.map((t,i)=>`<span class="pterm" data-h="1">${esc(tStr(t,i===0))}</span>`).join(' ')}</div>${tableHTML(['Term','Coefficient','Variable'],rows,2)}</div>`,
+    steps:[`Expression: ${exprStr(T)}.`,`The parts joined by + or − are called **terms**: ${T.map(t=>tStr(t,true)).join(', ')}. The sign belongs to the term after it.`,
+      `The number in front of a letter is its **coefficient**: in ${tStr(T[0],true)} the coefficient is ${T[0][0]}. (x alone means 1x, so its coefficient is 1.)`,`A term with no letter is the **constant term**: ${sI(T[2][0])}.`,'In a polynomial we name terms the same way: coefficient, variable, constant.']};}
+function mPreLike(c){const v='x',a=rand(2,9),b=pick([-1,1])*rand(1,8),k1=rand(1,9),k2=pick([-1,1])*rand(1,9),y=rand(2,6);const T=shuffle([[a,'x'],[k1,''],[b,'x'],[y,'y'],[k2,'']]);
+  const sx=a+b,sk=k1+k2,res=[[sx,'x'],[y,'y'],[sk,'']].filter(t=>t[0]!==0);const resS=res.length?exprStr(res):'0';
+  const hl=(t)=>t[1]==='x'?1:t[1]===''?2:3;
+  return {problem:`Simplify: ${exprStr(T)}`,vis:`<div class="fbs"><div class="ewrd poly">${T.map((t,i)=>`<span class="pterm" data-h="${hl(t)}">${esc(tStr(t,i===0))}</span>`).join(' ')}</div>${eqs([[`x terms: ${tStr([a,'x'],true)} ${tStr([b,'x'])} = ${sx===0?'0':tStr([sx,'x'],true)}`,1],[`numbers: ${sI(k1)} ${tStr([k2,''])} = ${sI(sk)}`,2],[`y terms: ${tStr([y,'y'],true)} (nothing to join)`,3],[`= ${resS}`,4]])}</div>`,
+    steps:[`Simplify ${exprStr(T)}. **Like terms** have the same letter with the same power. Only like terms can be added.`,`Join the x terms: ${a} ${b<0?'−':'+'} ${Math.abs(b)} = ${sx}, so ${sx===0?'they cancel out':tStr([sx,'x'],true)}.`,`Join the plain numbers (constants): ${sI(k1)} ${k2<0?'−':'+'} ${Math.abs(k2)} = ${sI(sk)}.`,
+      `${tStr([y,'y'],true)} is an **unlike** term (different letter), so it stays as it is. Never write x + y as xy or 2x!`,`Answer: **${resS}**. Polynomials are always simplified like this before we find the degree.`]};}
+function mPrePow(c){const k=rand(2,6),x=rand(2,5);
+  return {problem:`What do x², x³ and ${k}x² mean? (x = ${x})`,vis:eqs([[`x² = x × x = ${x} × ${x} = ${x*x}`,1],[`x³ = x × x × x = ${x} × ${x} × ${x} = ${x**3}`,2],[`${k}x² = ${k} × x × x = ${k} × ${x*x} = ${k*x*x}`,3],[`(${k}x)² = ${k*x} × ${k*x} = ${(k*x)**2}  ✗ not the same`,4]]),
+    steps:[`The small raised number is the **power** (exponent). It says how many times x is multiplied by itself. Let x = ${x}.`,`x² ("x squared") = x × x = ${x*x}.`,`x³ ("x cubed") = x × x × x = ${x**3}.`,`${k}x² means ${k} × x², so square first, then multiply: ${k} × ${x*x} = ${k*x*x}.`,`Careful: (${k}x)² squares the ${k} too, giving ${(k*x)**2}. The power belongs only to what is just before it.`,
+      'The highest power of x in a polynomial is its **degree**: x (power 1) → a straight line, x² → a U-shaped curve.']};}
+function mPreCoord(c,px,py){if(px==null){px=rand(-4,4)||2;py=rand(-4,4)||-3;}const q=px>0&&py>0?'first (top right)':px<0&&py>0?'second (top left)':px<0&&py<0?'third (bottom left)':px>0&&py<0?'fourth (bottom right)':'on an axis';
+  const g=graphSVG({xr:[-5.5,5.5],yr:[-5.5,5.5],pts:[{x:0,y:0,s:1,label:'O (0, 0)',cls:'small'},{x:px,y:0,s:2,cls:'small'},{x:px,y:py,s:3,label:`(${sI(px)}, ${sI(py)})`}]});
+  return {problem:`Plot the point (${sI(px)}, ${sI(py)})`,vis:`<div class="fbs">${g}</div>`,
+    steps:[`A point is written as (x, y). The first number tells how far across, the second how far up or down.`,`Start at the **origin** O (0, 0), where the two axes cross.`,`x = ${sI(px)}: move ${Math.abs(px)} ${px>0?'to the RIGHT':'to the LEFT'} along the x-axis.`,`y = ${sI(py)}: move ${Math.abs(py)} ${py>0?'UP':'DOWN'}. Mark the point (${sI(px)}, ${sI(py)}). It is in the ${q} quarter.`,
+      'A graph of an equation is just many such points joined together. That is how we will draw polynomials.']};}
+function mPreEq(c){const a=rand(2,6),b=rand(1,9),x=rand(1,6),r=a*x+b,w=x+pick([1,2,-1].filter(d=>x+d>0));
+  return {problem:`${a}x + ${b}  and  ${a}x + ${b} = ${r}`,vis:eqs([[`${a}x + ${b}  → an expression (no = sign)`,0],[`${a}x + ${b} = ${r}  → an equation`,1],[`x = ${w}: ${a} × ${w} + ${b} = ${a*w+b} ≠ ${r} ✗`,2],[`x = ${x}: ${a} × ${x} + ${b} = ${r} ✓`,3]]),
+    steps:[`**${a}x + ${b}** is an **expression**: terms joined by + or −. It has no = sign, so we can only simplify it or find its value.`,`**${a}x + ${b} = ${r}** is an **equation**: it says two things are equal. We can solve it.`,`Try x = ${w}: ${a*w+b}. Not equal to ${r}, so ${w} is not the solution.`,`Try x = ${x}: ${r}. Both sides match, so **x = ${x}** is the solution.`,
+      'A polynomial is an expression. When we write p(x) = 0, it becomes an equation, and its solutions are where the graph crosses the x-axis.']};}
+Object.assign(M_,{
+  preVar:{name:'Variables and constants',desc:'A letter stands for a number we do not know. Fixed numbers are constants.',pick:()=>[],make:c=>mPreVar(c),
+    quiz:()=>{const [s,v,e]=pick(PV_SIT);return {q:`Let ${v} be the unknown. Write in algebra: ${s}`,a:e,o:uniqOpts(e,shuffle(PV_SIT.filter(x=>x[2]!==e).map(x=>x[2].replace(x[1],v))))};}},
+  preTerms:{name:'Terms and coefficients',desc:'Terms are joined by + or −. The coefficient is the number in front of the letter.',pick:()=>[],make:c=>mPreTerms(c),
+    quiz:()=>{const T=randTerms(),k=rand(0,1);return {q:`In ${exprStr(T)}, what is the coefficient of ${T[k][1]}?`,a:sI(T[k][0]),o:uniqOpts(sI(T[k][0]),[sI(T[1-k][0]),sI(T[2][0]),sI(-T[k][0]),String(T.length)])};}},
+  preLike:{name:'Like terms',desc:'Only terms with the same letter and the same power can be added or taken away.',pick:()=>[],make:c=>mPreLike(c),
+    quiz:()=>{const a=rand(2,9),b=rand(1,8),k=rand(1,9);const ans=tStr([a+b,'x'],true)+tStr([k,'']);return {q:`Simplify: ${a}x + ${k} + ${b}x`,a:ans,o:uniqOpts(ans,[`${a+b+k}x`,`${a+b}x + ${k}x`,tStr([a*b,'x'],true)+tStr([k,'']),`${a+b+k}`])};}},
+  prePow:{name:'Powers of x',desc:'x² = x × x, x³ = x × x × x. The power is how many times x is multiplied.',pick:()=>[],make:c=>mPrePow(c),
+    quiz:()=>{const k=rand(2,5),x=rand(2,5);return {q:`If x = ${x}, what is ${k}x²?`,a:String(k*x*x),o:uniqOpts(String(k*x*x),[String((k*x)**2),String(2*k*x),String(k+x*x),String(k*x)])};}},
+  preCoord:{name:'Points on a graph',input:true,neg:true,tpl:['(',{l:'x'},',',{l:'y'},')'],desc:'(x, y): go across by x, then up or down by y, starting from (0, 0).',pick:()=>[rand(-4,4)||2,rand(-4,4)||-3],check:(c,x,y)=>intOk(-5,5)(x,y)?null:'Use whole numbers from −5 to 5.',make:mPreCoord,
+    quiz:()=>{const x=rand(1,5),y=rand(1,5),sx=pick([1,-1]),sy=pick([1,-1]),dir=`${x} ${sx>0?'right':'left'} and ${y} ${sy>0?'up':'down'}`,a=`(${sI(sx*x)}, ${sI(sy*y)})`;return {q:`From (0, 0) go ${dir}. Which point is it?`,a,o:uniqOpts(a,[`(${sI(sy*y)}, ${sI(sx*x)})`,`(${sI(-sx*x)}, ${sI(sy*y)})`,`(${sI(sx*x)}, ${sI(-sy*y)})`,`(${sI(-sx*x)}, ${sI(-sy*y)})`])};}},
+  preEq:{name:'Expression or equation?',desc:'An expression has no = sign. An equation has = and we can find the value that makes it true.',pick:()=>[],make:c=>mPreEq(c),
+    quiz:()=>{const a=rand(2,6),b=rand(1,9),x=rand(1,6);return Math.random()<.5?{q:`Which value of x makes ${a}x + ${b} = ${a*x+b} true?`,a:String(x),o:uniqOpts(String(x),[String(x+1),String(x+2),String(Math.max(0,x-1)),String(a*x+b)])}:
+      {q:`Is "${a}x + ${b}" an expression or an equation?`,a:'Expression',o:['Expression','Equation']};}}});
+ADV[7]=Object.fromEntries(Object.entries(ADV[7]).flatMap(([k,v])=>k==='poly'?[['prepoly',['preVar','preTerms','preLike','prePow','preCoord','preEq']],[k,v]]:[[k,v]]));
+ADV_LABEL.prepoly='Before polynomials';
 
 S.advTopic=null;S.advM=0;let ADVL=null;
 function advForm(M){let k=0;const I=l=>`<input id="advI${k++}" class="ain ninp" type="number" inputmode="${M.neg?'text':'numeric'}" step="any"${M.neg?'':' min="0"'} aria-label="${l}">`;
