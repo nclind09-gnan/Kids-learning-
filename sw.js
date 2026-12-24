@@ -1,5 +1,5 @@
 // Learning Zone — offline support. Built by Gnaneswar.
-const VERSION = 'learning-zone-v6';
+const VERSION = 'learning-zone-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

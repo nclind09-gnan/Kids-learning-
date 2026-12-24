@@ -395,6 +395,21 @@ b.em{color:var(--coral)}
 .synrow small{color:var(--muted);font-weight:700}
 .synrow b{font-family:var(--display);font-size:clamp(1.3rem,5vw,1.7rem);padding:2px 10px;border-radius:10px}
 .synrow b.big{font-size:clamp(1.8rem,8vw,2.6rem)}
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:.85rem;font-weight:700;line-height:1.35}
+.path div{background:var(--surface-2);border:2px solid var(--line);border-radius:12px;padding:6px 8px}
+.path .now{border-color:var(--sky);background:var(--sky-soft)}
+.path small{display:block;color:var(--muted);font-size:.72rem;text-transform:none}
+@media (max-width:480px){.path{grid-template-columns:minmax(0,1fr)}}
+.patrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-family:var(--display);font-weight:800}
+.patrow b{font-size:1.5rem;min-width:44px;text-align:center;padding:4px 8px;border-radius:12px;background:var(--surface-2);border:2px solid var(--line)}
+.patrow b.add{background:var(--leaf-soft);color:var(--leaf)}.patrow i{font-style:normal;color:var(--coral);font-size:.95rem}
+.machine{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-family:var(--display);font-weight:800;font-size:1.2rem}
+.machine span{padding:6px 12px;border-radius:10px;background:var(--surface-2);border:2px dashed var(--line)}
+.machine b{padding:8px 14px;border-radius:12px;background:var(--mango-soft);border:2px solid var(--mango)}
+.stickrow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-end}
+.stickrow figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.stickrow figcaption{font-weight:800;color:var(--muted);font-size:.85rem}
+.sticks line{stroke:var(--mango);stroke-width:5;stroke-linecap:round}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -1630,6 +1645,118 @@ Object.assign(M_,{
       {q:`Is "${a}x + ${b}" an expression or an equation?`,a:'Expression',o:['Expression','Equation']};}}});
 ADV[7]=Object.fromEntries(Object.entries(ADV[7]).flatMap(([k,v])=>k==='poly'?[['prepoly',['preVar','preTerms','preLike','prePow','preCoord','preEq']],[k,v]]:[[k,v]]));
 ADV_LABEL.prepoly='Before polynomials';
+/* ===== Algebra ladder, Class 2 to 7 ===== */
+const BOX='□';
+const patRow=(nums,s,hlast)=>`<div class="patrow">${nums.map((n,i)=>`${i?`<i data-s="${s}">${n-nums[i-1]>=0?'+':'−'}${Math.abs(n-nums[i-1])}</i>`:''}<b${hlast&&i===nums.length-1?` data-s="${hlast}" class="add"`:''}>${n}</b>`).join('')}</div>`;
+/* Class 2-3: missing number in a box */
+function boxProblem(c){const t=c<=2?pick(['a+','+a','-','b-']):pick(['a+','-','x','/','x2','/2']);let a,b,q,ans,inv,think;
+  if(t==='a+'||t==='+a'){a=rand(2,c<=2?20:60);ans=rand(2,c<=2?20:40);b=a+ans;q=t==='a+'?`${BOX} + ${a} = ${b}`:`${a} + ${BOX} = ${b}`;think=`What number added to ${a} makes ${b}?`;inv=`${b} − ${a} = ${ans}`;}
+  else if(t==='-'){a=rand(2,c<=2?20:50);ans=rand(a+1,a+(c<=2?20:50));b=ans-a;q=`${BOX} − ${a} = ${b}`;think=`Which number, after taking away ${a}, leaves ${b}?`;inv=`${b} + ${a} = ${ans}`;}
+  else if(t==='b-'){b=rand(10,c<=2?40:90);ans=rand(1,b-1);a=b-ans;q=`${b} − ${BOX} = ${a}`;think=`How many must we take from ${b} to leave ${a}?`;inv=`${b} − ${a} = ${ans}`;}
+  else if(t==='x'||t==='x2'){a=rand(2,10);ans=rand(2,10);b=a*ans;q=t==='x'?`${BOX} × ${a} = ${b}`:`${a} × ${BOX} = ${b}`;think=`Which number times ${a} makes ${b}? Use the ${a} times table.`;inv=`${b} ÷ ${a} = ${ans}`;}
+  else if(t==='/'){a=rand(2,10);b=rand(2,10);ans=a*b;q=`${BOX} ÷ ${a} = ${b}`;think=`Which number shared into ${a} equal groups gives ${b} in each?`;inv=`${b} × ${a} = ${ans}`;}
+  else {b=rand(2,10);ans=rand(2,10);a=b*ans;q=`${a} ÷ ${BOX} = ${b}`;think=`${a} shared into how many groups gives ${b} in each?`;inv=`${a} ÷ ${b} = ${ans}`;}
+  return {q,ans,think,inv,chk:q.replace(BOX,ans)};}
+function mBox(c){const P=boxProblem(c);
+  return {problem:P.q,vis:eqs([[P.q,0],[P.inv,2],[`${P.chk} ✓`,3]]),
+    steps:[`The box ${BOX} hides a number we do not know yet. ${P.q}`,P.think,`Use the opposite operation: **${P.inv}**. So ${BOX} = ${P.ans}.`,`Check: put ${P.ans} in the box: ${P.chk} ✓. In higher classes we will use a letter like x instead of the box.`]};}
+/* patterns and rules */
+function rulePat(c){const k=c<=2?pick([2,3,5,10]):c<=3?pick([3,4,5,6,9,11,25]):pick([6,7,8,12,15,25,50]),down=c>=3&&Math.random()<.3,st=down?rand(k*6,k*10):rand(1,20),nums=range(0,4).map(i=>down?st-i*k:st+i*k);return {k,down,nums};}
+function mPattern(c){const {k,down,nums}=rulePat(c),show=nums.slice(0,4),next=nums[4];
+  return {problem:`What comes next? ${show.join(', ')}, …`,vis:patRow(nums,1,3),
+    steps:[`Look at the numbers: ${show.join(', ')}.`,`Find the jump between neighbours: each time it ${down?'goes down':'goes up'} by **${k}**.`,`The rule is "${down?'take away':'add'} ${k}".`,`Next: ${show[3]} ${down?'−':'+'} ${k} = **${next}**. A rule that works for every step is the first idea of algebra.`]};}
+function mRuleTable(c){const two=c>=4,a=two?rand(2,5):1,b=two?rand(1,9):rand(2,12),mul=!two&&Math.random()<.5?rand(2,5):null;
+  const f=x=>mul?x*mul:a*x+b,rule=mul?`× ${mul}`:two?`× ${a}, then + ${b}`:`+ ${b}`,s0=rand(1,5),ins=range(s0,s0+4),miss=ins[4];
+  const rows=ins.map((x,i)=>({c:[String(x),i<3?String(f(x)):i===3?String(f(x)):'?'],s:i<3?0:i===3?3:0}));
+  return {problem:`Find the rule (input → output)`,vis:`<div class="fbs"><div class="machine"><span>IN</span><b data-s="2">${esc(rule)}</b><span>OUT</span></div>${tableHTML(['In','Out'],rows,0)}<div class="eqs"><div data-s="4">${miss} → ${esc(rule.replace(/then /,''))} → ${f(miss)}</div></div></div>`,
+    steps:[`A rule machine changes every input in the same way. Look at the pairs: ${ins.slice(0,3).map(x=>`${x} → ${f(x)}`).join(', ')}.`,mul?`Compare: ${ins[0]} became ${f(ins[0])}. Is it adding? ${f(ins[1])-ins[1]===f(ins[0])-ins[0]?'':'No, the gap changes.'} Try multiplying.`:two?`The outputs go up by ${a} each time the input goes up by 1, so first multiply by ${a}.`:`Each output is ${b} more than the input.`,
+      two?`${ins[0]} × ${a} = ${a*ins[0]}, and we need ${f(ins[0])}, so add ${b}. Rule: **${rule}**.`:`Rule: **${rule}**.`,`Test it on ${ins[3]}: ${f(ins[3])} ✓`,`Use it for ${miss}: **${f(miss)}**.`]};}
+/* Class 4: machines backwards and balance */
+function mMachineBack(c){const a=rand(2,6),b=rand(1,12),x=rand(2,12),y=a*x+b;
+  return {problem:`A machine does × ${a} then + ${b}. Out came ${y}. What went in?`,vis:`<div class="fbs"><div class="machine"><span>${BOX}</span><b>× ${a}</b><b>+ ${b}</b><span>${y}</span></div>${eqs([[`${y} − ${b} = ${y-b}`,2],[`${y-b} ÷ ${a} = ${x}`,3],[`check: ${x} × ${a} + ${b} = ${y} ✓`,4]])}</div>`,
+    steps:[`Forward: in → × ${a} → + ${b} → ${y}. We know the output and want the input.`,`Work **backwards**: undo the last step first, using the opposite operation.`,`Undo + ${b}: ${y} − ${b} = ${y-b}.`,`Undo × ${a}: ${y-b} ÷ ${a} = **${x}**.`,`Check: ${x} × ${a} + ${b} = ${y} ✓. Solving equations later works exactly like this.`]};}
+function mBalance4(c){const a=rand(5,30),b=rand(5,30),d=rand(2,a+b-1),x=a+b-d;
+  return {problem:`${d} + ${BOX} = ${a} + ${b}`,vis:`<div class="fbs"><div class="bal"><span>${d} + ${BOX}</span><b>=</b><span>${a} + ${b}</span></div>${eqs([[`right side: ${a} + ${b} = ${a+b}`,1],[`${d} + ${BOX} = ${a+b}`,2],[`${BOX} = ${a+b} − ${d} = ${x}`,3]])}</div>`,
+    steps:[`The = sign means both sides have the **same value**, like a balanced scale.`,`Work out the side we know: ${a} + ${b} = ${a+b}.`,`So ${d} + ${BOX} must also be ${a+b}.`,`${BOX} = ${a+b} − ${d} = **${x}**. Check: ${d} + ${x} = ${a+b} ✓`]};}
+/* Class 5: letters and formulas */
+function mLetter(c){const L=pick(['n','k','a','y','m']),P=boxProblem(4),q=P.q.replace(BOX,L);
+  return {problem:q,vis:eqs([[q,0],[`${L} = ${P.inv.replace(/ = .*/,'')}`,2],[`${L} = ${P.ans}`,2],[`${P.chk} ✓`,3]]),
+    steps:[`A letter can do the job of the box: **${L}** stands for the number we don't know. ${q}`,P.think,`Opposite operation: ${P.inv}, so **${L} = ${P.ans}**.`,`Check: ${P.chk} ✓. A letter that stands for a number is called a **variable**.`]};}
+const FORMS=[['square','perimeter','P = 4 × s',['s'],v=>4*v.s,'cm'],['rectangle','perimeter','P = 2 × (l + b)',['l','b'],v=>2*(v.l+v.b),'cm'],['rectangle','area','A = l × b',['l','b'],v=>v.l*v.b,'cm²'],['square','area','A = s × s',['s'],v=>v.s*v.s,'cm²'],['equilateral triangle','perimeter','P = 3 × s',['s'],v=>3*v.s,'cm']];
+function mFormula(c){const F=pick(FORMS.slice(0,c>=6?5:3)),[sh,what,fm,vs,fn,u]=F,v={};vs.forEach(k=>v[k]=rand(2,15));const val=fn(v),sub=vs.reduce((s,k)=>s.replace(new RegExp('\\b'+k+'\\b','g'),v[k]),fm.split(' = ')[1]);
+  const nm={s:'side',l:'length',b:'breadth'};
+  return {problem:`${ucf(what)} of a ${sh}: ${vs.map(k=>`${k} = ${v[k]} cm`).join(', ')}`,vis:eqs([[fm,1],[`${fm.split(' = ')[0]} = ${sub}`,2],[`${fm.split(' = ')[0]} = ${val} ${u}`,3]]),
+    steps:[`We want the ${what} of a ${sh} with ${vs.map(k=>`${nm[k]} ${v[k]} cm`).join(' and ')}.`,`A **formula** is a rule written with letters: **${fm}** (${vs.map(k=>`${k} = ${nm[k]}`).join(', ')}). It works for every ${sh}.`,`Put the numbers in place of the letters: ${sub}.`,`Work it out: **${val} ${u}**.`]};}
+/* matchstick patterns */
+const STK={L:{n:'letter L',k:2,c:0,seg:i=>[[i*1.3,0,i*1.3,1],[i*1.3,1,i*1.3+.7,1]]},T:{n:'letter T',k:2,c:0,seg:i=>[[i*1.3,0,i*1.3+.8,0],[i*1.3+.4,0,i*1.3+.4,1]]},C:{n:'letter C',k:3,c:0,seg:i=>[[i*1.3,0,i*1.3+.7,0],[i*1.3,0,i*1.3,1],[i*1.3,1,i*1.3+.7,1]]},
+  sq:{n:'row of squares',k:3,c:1,seg:(i)=>[[i,0,i+1,0],[i,1,i+1,1],[i+1,0,i+1,1]].concat(i===0?[[0,0,0,1]]:[])}
+};
+function stickSVG(t,n){const S=STK[t];let segs=[];for(let i=0;i<n;i++)segs=segs.concat(S.seg(i));const xs=segs.flatMap(s=>[s[0],s[2]]),w=Math.max(...xs)+.2,u=26;
+  return `<svg class="sticks" viewBox="-6 -6 ${w*u+12} ${u+12}" width="${Math.min(220,w*u+12)}" role="img" aria-label="${n} ${S.n} with ${S.k*n+S.c} sticks">${segs.map(([a,b,c2,d])=>`<line x1="${a*u}" y1="${b*u}" x2="${c2*u}" y2="${d*u}"/>`).join('')}</svg>`;}
+function mSticks(c){const t=pick(Object.keys(STK)),S=STK[t],f=n=>S.k*n+S.c,N=c>=6?pick([10,12,15,20]):pick([5,6,8,10]),useL=c>=6;
+  const rule=useL?`${S.k}n${S.c?' + '+S.c:''}`:`${S.k} sticks for each shape${S.c?', plus '+S.c:''}`;
+  return {problem:`Matchstick pattern: ${S.n}`,vis:`<div class="fbs"><div class="stickrow">${[1,2,3].map(n=>`<figure>${stickSVG(t,n)}<figcaption>${n}: ${f(n)} sticks</figcaption></figure>`).join('')}</div>${tableHTML(['Shapes (n)','1','2','3','4'],[{c:['Sticks',String(f(1)),String(f(2)),String(f(3)),String(f(4))],s:1}],1)}<div class="eqs"><div data-s="3">${useL?`Sticks = ${esc(rule)}`:esc(rule)}</div><div data-s="4">${N} shapes: ${S.k} × ${N}${S.c?' + '+S.c:''} = ${f(N)}</div></div></div>`,
+    steps:[`Count the sticks for 1, 2 and 3 shapes in the ${S.n}.`,`Make a table: ${[1,2,3,4].map(f).join(', ')}.`,`Each new shape adds **${S.k}** sticks${S.c?`, and there is ${S.c} extra stick at the start`:''}.`,
+      useL?`Let **n** = number of shapes. Then sticks = **${rule}**. The letter n can be any number: it is a variable.`:`Rule: **${rule}**.`,`For ${N} shapes: ${S.k} × ${N}${S.c?' + '+S.c:''} = **${f(N)}** sticks, without drawing them all!`]};}
+/* Class 6: trial and error */
+function mTrial(c){const a=rand(2,6),x=rand(2,7),b=rand(1,12),r=a*x+b,tries=range(1,x);
+  return {problem:`Solve ${a}x + ${b} = ${r}`,vis:`<div class="fbs">${tableHTML(['x',`${a}x + ${b}`,`= ${r}?`],tries.map((t,i)=>({c:[String(t),String(a*t+b),a*t+b===r?'yes ✓':'no'],s:Math.min(2,i+1)})),1)}</div>`,
+    steps:[`An equation has an = sign. We need the value of x that makes ${a}x + ${b} equal ${r}.`,`Try x = 1, 2, 3 … and work out ${a}x + ${b} each time.`,`Keep going until the left side equals ${r}: at x = ${x}, ${a} × ${x} + ${b} = ${r} ✓.`,`So **x = ${x}**. In Class 7 you will learn faster ways: the balance and transposing methods.`]};}
+/* Class 7: adding and subtracting expressions, value with two letters */
+function expr3(a,b,k){return exprStr([[a,'x'],[b,'y'],[k,'']].filter(t=>t[0]!==0))||'0';}
+function mAddExpr(c){const sub=Math.random()<.5,A=[rand(2,9),pick([-1,1])*rand(1,8),rand(1,9)],B=[rand(1,8),pick([-1,1])*rand(1,8),pick([-1,1])*rand(1,9)],R=A.map((v,i)=>sub?v-B[i]:v+B[i]),Bs=sub?B.map(v=>-v):B;
+  const cols=['x','y','number'],rows=[{c:['first',...A.map(sI)],s:1},{c:[sub?'second (signs changed)':'second',...Bs.map(sI)],s:sub?2:1},{c:['answer',...R.map(sI)],s:3}];
+  return {problem:`(${expr3(...A)}) ${sub?'−':'+'} (${expr3(...B)})`,vis:`<div class="fbs">${tableHTML(['',...cols],rows,1)}<div class="eqs"><div data-s="4">= ${esc(expr3(...R))}</div></div></div>`,
+    steps:[`${sub?'Subtract':'Add'}: (${expr3(...A)}) ${sub?'−':'+'} (${expr3(...B)}).`,`Write the like terms in columns: x terms, y terms and numbers.`,sub?`Taking away a bracket changes every sign inside it: ${expr3(...B)} becomes ${expr3(...Bs)}. Now we add.`:'Adding a bracket keeps every sign as it is.',
+      `Add each column: x: ${sI(A[0])} ${Bs[0]<0?'−':'+'} ${Math.abs(Bs[0])} = ${sI(R[0])}, y: ${sI(A[1])} ${Bs[1]<0?'−':'+'} ${Math.abs(Bs[1])} = ${sI(R[1])}, numbers: ${sI(A[2])} ${Bs[2]<0?'−':'+'} ${Math.abs(Bs[2])} = ${sI(R[2])}.`,`Answer: **${expr3(...R)}**.`]};}
+function mValue7(c){const a=rand(2,6),b=rand(2,6),k=rand(1,9),p=pick([-3,-2,-1,2,3,4]),q=pick([-2,-1,1,2,3]),v=a*p-b*q+k;
+  return {problem:`Find ${a}a − ${b}b + ${k} when a = ${sI(p)}, b = ${sI(q)}`,vis:eqs([[`${a}a − ${b}b + ${k}`,0],[`= ${a} × (${sI(p)}) − ${b} × (${sI(q)}) + ${k}`,1],[`= ${sI(a*p)} ${-b*q<0?'−':'+'} ${Math.abs(b*q)} + ${k}`,2],[`= ${sI(v)}`,3]]),
+    steps:[`${a}a means ${a} × a, and ${b}b means ${b} × b.`,`Put the values in brackets: ${a} × (${sI(p)}) − ${b} × (${sI(q)}) + ${k}. Brackets keep the minus signs safe.`,`Multiply first (integer rules: − × − = +): ${a} × (${sI(p)}) = ${sI(a*p)}, ${b} × (${sI(q)}) = ${sI(b*q)}, and − (${sI(b*q)}) = ${sI(-b*q)}.`,`Add: **${sI(v)}**.`]};}
+Object.assign(M_,{
+  box:{name:'Find the missing number',desc:'A box □ stands for a number we do not know. Use the opposite operation to find it.',pick:()=>[],make:c=>mBox(c),
+    quiz:c=>{const P=boxProblem(c||3);return {q:`What number goes in the box? ${P.q}`,a:String(P.ans),o:strOpts(String(P.ans),shuffle([P.ans+1,P.ans-1,P.ans+2,P.ans+10].filter(x=>x>0).map(String)))};}},
+  pattern:{name:'Number patterns',desc:'Find the jump between numbers. The jump is the rule of the pattern.',pick:()=>[],make:c=>mPattern(c),
+    quiz:c=>{const {k,down,nums}=rulePat(c||3),a=nums[4];return {q:`What comes next? ${nums.slice(0,4).join(', ')}, …`,a:String(a),o:strOpts(String(a),shuffle([a+(down?-k:k),down?a+1:a-1,a+2*(down?-1:1),nums[3]+k*2*(down?1:-1)].map(String)))};}},
+  ruleTable:{name:'Find the rule',desc:'A rule machine changes every input the same way. Find the rule, then use it.',pick:()=>[],make:c=>mRuleTable(c),
+    quiz:c=>{const a=rand(2,5),b=rand(1,9),x=rand(2,9),two=(c||4)>=4,f=t=>two?a*t+b:t+b;return {q:`Rule: ${two?`× ${a}, then + ${b}`:`+ ${b}`}. Input ${x}. Output?`,a:String(f(x)),o:strOpts(String(f(x)),shuffle([f(x)+1,two?a*(x+b):x+b+1,two?x+a+b:x*b,f(x)-a].map(String)))};}},
+  machineBack:{name:'Number machines backwards',desc:'To find the input, undo each step in reverse order with the opposite operation.',pick:()=>[],make:c=>mMachineBack(c),
+    quiz:()=>{const a=rand(2,6),b=rand(1,12),x=rand(2,12),y=a*x+b;return {q:`× ${a} then + ${b} gives ${y}. What was the input?`,a:String(x),o:strOpts(String(x),shuffle([x+1,x-1,Math.round((y+b)/a),y-b].map(String)))};}},
+  balance4:{name:'Keep both sides equal',desc:'The = sign means both sides have the same value, like a balanced scale.',pick:()=>[],make:c=>mBalance4(c),
+    quiz:()=>{const a=rand(5,30),b=rand(5,30),d=rand(2,a+b-1),x=a+b-d;return {q:`${d} + ${BOX} = ${a} + ${b}. What is ${BOX}?`,a:String(x),o:strOpts(String(x),shuffle([a+b,x+1,x-1,a+b+d].map(String)))};}},
+  letter:{name:'A letter for the unknown',desc:'Instead of a box we can use a letter like n. The letter is called a variable.',pick:()=>[],make:c=>mLetter(c),
+    quiz:()=>{const L=pick(['n','k','a','y']),P=boxProblem(4);return {q:`Find ${L}: ${P.q.replace(BOX,L)}`,a:String(P.ans),o:strOpts(String(P.ans),shuffle([P.ans+1,P.ans-1,P.ans+2,P.ans*2].filter(x=>x>0).map(String)))};}},
+  formula:{name:'Formulas with letters',desc:'A formula is a rule written with letters, like P = 4 × s for any square.',pick:()=>[],make:c=>mFormula(c),
+    quiz:c=>{const [sh,what,fm,vs,fn,u]=pick(FORMS.slice(0,(c||5)>=6?5:3)),v={};vs.forEach(k=>v[k]=rand(2,12));const a=fn(v);return {q:`${fm}. Find the ${what} of a ${sh} with ${vs.map(k=>`${k} = ${v[k]}`).join(', ')}.`,a:`${a} ${u}`,o:strOpts(`${a} ${u}`,shuffle([a+2,a*2,vs.reduce((s,k)=>s+v[k],0),a-1].filter(x=>x>0&&x!==a).map(x=>`${x} ${u}`)))};}},
+  sticks:{name:'Matchstick patterns',desc:'Count, make a table, find the rule. Then you can answer for any number of shapes.',pick:()=>[],make:c=>mSticks(c),
+    quiz:c=>{const t=pick(['L','T','C','sq']),S=STK[t],n=rand(5,15),a=S.k*n+S.c;return {q:`A ${S.n} uses ${S.k}n${S.c?' + '+S.c:''} matchsticks for n shapes. How many for ${n} shapes?`,a:String(a),o:strOpts(String(a),shuffle([a+1,a-S.c+S.k,S.k+n,a-S.k].filter(x=>x!==a).map(String)))};}},
+  trial:{name:'Solve by trial and error',desc:'Try x = 1, 2, 3 … until both sides of the equation are equal.',pick:()=>[],make:c=>mTrial(c),
+    quiz:()=>{const a=rand(2,6),x=rand(1,8),b=rand(1,12),r=a*x+b;return {q:`Which x makes ${a}x + ${b} = ${r} true?`,a:String(x),o:strOpts(String(x),shuffle([x+1,x+2,x-1,r-b].filter(v=>v>0&&v!==x).map(String)))};}},
+  addExpr:{name:'Adding and subtracting expressions',desc:'Line up like terms. When taking away a bracket, change every sign inside it.',pick:()=>[],make:c=>mAddExpr(c),
+    quiz:()=>{const a=rand(2,9),b=rand(1,8),k=rand(1,9),d=rand(1,8),e=rand(1,9),sub=Math.random()<.5,ans=sub?expr3(a-d,0,k-e):expr3(a+d,0,k+e);return {q:`(${a}x + ${k}) ${sub?'−':'+'} (${d}x + ${e})`,a:ans,o:uniqOpts(ans,[sub?expr3(a-d,0,k+e):expr3(a+d,0,k-e),sub?expr3(a+d,0,k+e):expr3(a-d,0,k-e),`${a+d+k+e}x`,expr3(a*d,0,k+e)])};}},
+  value7:{name:'Value with negative numbers',desc:'Put each value in brackets, multiply first, then add. Watch the signs.',pick:()=>[],make:c=>mValue7(c),
+    quiz:()=>{const a=rand(2,6),p=pick([-3,-2,-1,2,3]),k=rand(1,9),v=a*p+k;return {q:`Find ${a}x + ${k} when x = ${sI(p)}`,a:sI(v),o:uniqOpts(sI(v),[sI(-a*p+k),sI(a*p-k),sI(a+p+k),sI(v+1)])};}}});
+M_.preTerms.name='Terms and coefficients';M_.preTerms.desc='Terms are joined by + or −. The coefficient is the number in front of the letter. 1 term = monomial, 2 = binomial, 3 = trinomial.';
+/* where algebra sits in each class, in learning order */
+ADV[2]={...ADV[2],alg:['box','pattern']};
+ADV[3]={...ADV[3],alg:['box','pattern','ruleTable']};
+ADV[4]={...ADV[4],alg:['ruleTable','machineBack','balance4']};
+ADV[5]={...ADV[5],alg:['letter','formula','sticks']};
+const _A6=ADV[6];ADV[6]={integers:_A6.integers,mul:_A6.mul,div:_A6.div,hcf:_A6.hcf,dec:_A6.dec,ratio:_A6.ratio,alg:['sticks','algWrite','formula','algValue','trial','preEq']};
+const _A7=ADV[7];ADV[7]={integers:_A7.integers,frac:_A7.frac,exponents:_A7.exponents,prepoly:['preVar','preTerms','preLike','addExpr','value7','prePow','preCoord','preEq'],equations:_A7.equations,poly:_A7.poly,percent:_A7.percent,geometry:_A7.geometry,data:_A7.data};
+ADV_LABEL.alg='Algebra';ADV_LABEL.prepoly='Algebra: expressions';ADV_LABEL.equations='Algebra: simple equations';ADV_LABEL.poly='Algebra: polynomials and graphs';
+const ADV_PATH={2:{alg:['This is where algebra starts.','A box □ stands for a number we do not know.','Class 3: missing numbers with × and ÷, and finding rules.']},
+  3:{alg:['Class 2: □ + 3 = 7 and number patterns.','Boxes with × and ÷, and rules like "add 5".','Class 4: number machines and keeping both sides equal.']},
+  4:{alg:['Class 3: missing numbers and simple rules.','Two-step rules, working backwards, and the = sign as a balance.','Class 5: letters instead of boxes, and formulas.']},
+  5:{alg:['Class 4: number machines and balance.','A letter for the unknown, formulas, and pattern rules.','Class 6: variables and expressions.']},
+  6:{alg:['Class 5: letters for unknowns, formulas and patterns.','Pattern rules with n, writing and finding the value of expressions, solving by trial.','Class 7: terms, like terms and simple equations.']},
+  7:{exponents:['Class 6: squares and multiplication.','Powers like 2³ and the laws of exponents.','Algebra: expressions, where x² and x³ are used.'],
+     prepoly:['Class 6 algebra, and Exponents and powers above.','Terms, coefficients, like terms, adding expressions, powers of x and points on a graph.','Algebra: simple equations.'],
+     equations:['Algebra: expressions.','Solving equations with the balance, transposing and a graph.','Algebra: polynomials and graphs.'],
+     poly:['Algebra: expressions and simple equations.','Polynomials, their values and their graphs.','Class 8 and 9: factorising and more polynomials.']}};
+GEN.missing=c=>M_[c>=5?'letter':'box'].quiz(c);LABEL.missing='Missing numbers';
+GEN.algexp=c=>pick([M_.preLike,M_.addExpr,M_.preTerms,M_.value7,M_.preVar]).quiz(c);LABEL.algexp='Algebraic expressions';
+[2,3,4,5].forEach(c=>{const i=TOPICS[c].indexOf('division');TOPICS[c].splice(i+1,0,'missing');});
+TOPICS[7]=['intmul','integers','frac7','exponent','algexp','equation','poly','ratio','percent','profit','si','angles','stats'];
 
 S.advTopic=null;S.advM=0;let ADVL=null;
 function advForm(M){let k=0;const I=l=>`<input id="advI${k++}" class="ain ninp" type="number" inputmode="${M.neg?'text':'numeric'}" step="any"${M.neg?'':' min="0"'} aria-label="${l}">`;
@@ -1643,6 +1770,7 @@ function renderAdvanced(){const c=S.cls,EN=route.subj==='english',T=(EN?EADV:ADV
   $('#panel').innerHTML=`<section class="card adv">
     ${route.all?`<div class="allchips" id="advT">${CLASSES.map(cc=>`<div class="cgroup"><span class="clab">Class ${cc}</span><div class="chips">${Object.keys((EN?EADV:ADV)[cc]).map(k=>`<button data-t="${k}" data-c="${cc}" aria-pressed="${cc===c&&k===S[tk]}">${esc(LB[k])}</button>`).join('')}</div></div>`).join('')}</div>`:`<div class="chips" id="advT">${Object.keys(T).map(k=>`<button data-t="${k}" aria-pressed="${k===S[tk]}">${esc(LB[k])}</button>`).join('')}</div>`}
     ${ms.length>1?`<div class="mtabs" id="advM">${ms.map((k,i)=>`<button data-i="${i}" aria-pressed="${i===S[mk]}">${EN?'':`<small>Method ${i+1}</small>`}<b>${esc(RG[k].name)}</b></button>`).join('')}</div>`:''}
+    ${!EN&&ADV_PATH[c]&&ADV_PATH[c][S[tk]]?`<div class="path"><div><small>Learnt before</small>${esc(ADV_PATH[c][S[tk]][0])}</div><div class="now"><small>Now</small>${esc(ADV_PATH[c][S[tk]][1])}</div><div><small>Next</small>${esc(ADV_PATH[c][S[tk]][2])}</div></div>`:''}
     <p class="def"><b>${esc(M.name)}:</b> ${esc(M.desc)}${M.te?`<span class="te" lang="te">${esc(M.te)}</span>`:''}</p>
     <div class="row" style="justify-content:space-between">
       ${M.input?advForm(M):''}
