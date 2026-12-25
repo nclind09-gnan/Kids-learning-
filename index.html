@@ -410,6 +410,16 @@ b.em{color:var(--coral)}
 .stickrow figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
 .stickrow figcaption{font-weight:800;color:var(--muted);font-size:.85rem}
 .sticks line{stroke:var(--mango);stroke-width:5;stroke-linecap:round}
+.lab{display:flex;flex-direction:column;gap:10px}.lab h3{margin:4px 0;font-size:1rem}
+.labgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}.labgrid>div{min-width:0;display:flex;flex-direction:column;gap:8px}
+.lsteps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px;line-height:1.5}
+.bodl{display:flex;flex-wrap:wrap;gap:6px}.bodl span{display:flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:12px;background:var(--surface-2);border:2px solid var(--line);min-width:64px}
+.bodl b{font-family:var(--display);font-size:1.4rem;color:var(--sky)}.bodl small{font-size:.72rem;font-weight:700;color:var(--muted)}
+.bsteps{display:flex;flex-direction:column;gap:8px}.bsteps>div{padding:8px 12px;border-radius:12px;background:var(--surface-2)}.bsteps .be{font-family:var(--display);font-weight:700;font-size:1.25rem;overflow-wrap:anywhere}.bsteps small{color:var(--muted);font-weight:700}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:6px}.kinds span{padding:6px 10px;border-radius:12px;background:var(--surface-2);border:2px solid var(--line);font-size:.85rem;font-weight:700}.kinds b{display:block;color:var(--sky)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{font:inherit;font-weight:800;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:44px}.tabs button[aria-pressed="true"]{background:var(--sky);color:#fff;border-color:var(--sky)}
+.lab input:not([type]),.lab input[type=text],.lab select{font:inherit;font-size:16px;font-weight:700;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);min-height:44px;max-width:100%}
+.lab input:focus-visible,.lab select:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -711,7 +721,7 @@ exponent(c){const r=Math.random();
   if(r<.6){const ans=`${B}${sup(m+n)}`;return {k:'Laws of exponents',q:`${B}${sup(m)} × ${B}${sup(n)} = ?`,a:ans,o:strOpts(ans,shuffle([`${B}${sup(m*n)}`,`${B}${sup(m-n)}`,`${B}${sup(m+n+1)}`])),why:`Same base, multiplying: add the powers. ${m} + ${n} = ${m+n}.`};}
   if(r<.8){const ans=`${B}${sup(m-n)}`;return {k:'Laws of exponents',q:`${B}${sup(m)} ÷ ${B}${sup(n)} = ?`,a:ans,o:strOpts(ans,shuffle([`${B}${sup(m+n)}`,`${B}${sup(m*n)}`,`${B}${sup(m-n+1)}`])),why:`Same base, dividing: subtract the powers. ${m} − ${n} = ${m-n}.`};}
   if(r<.92){const ans=`${B}${sup(m*n)}`;return {k:'Laws of exponents',q:`(${B}${sup(m)})${sup(n)} = ?`,a:ans,o:strOpts(ans,shuffle([`${B}${sup(m+n)}`,`${B}${sup(m-n)}`,`${B}${sup(m*n+1)}`])),why:`Power of a power: multiply the powers. ${m} × ${n} = ${m*n}.`};}
-  const k=rand(2,99);return {k:'Laws of exponents',q:`${k}⁰ = ?`,a:'1',o:['1','0',String(k),'10'],why:'Any number (except 0) to the power 0 is 1.'};},
+  const k=rand(2,99);return {k:'Laws of exponents',q:`${k}⁰ = ?`,a:'1',o:strOpts('1',['0',String(k),k===10?'100':'10']),why:'Any number (except 0) to the power 0 is 1.'};},
 angles(c){const r=Math.random();
   if(r<.3){const a=rand(5,85);return {k:'Complementary angles',q:`What is the complement of ${a}°?`,a:N(90-a),o:numOpts(90-a,5,[180-a,a]),why:`Complementary angles add up to 90°: 90° − ${a}° = ${90-a}°.`};}
   if(r<.55){const a=rand(10,170);return {k:'Supplementary angles',q:`What is the supplement of ${a}°?`,a:N(180-a),o:numOpts(180-a,10,[90-a>0?90-a:a+90,a]),why:`Supplementary angles add up to 180°: 180° − ${a}° = ${180-a}°.`};}
@@ -860,7 +870,7 @@ function newQ(){const key=S.topic==='mixed'?pick(TOPICS[S.cls]):S.topic;curQ=GEN
   $('#po').style.gridTemplateColumns=curQ.o.length===3?'repeat(3,1fr)':'1fr 1fr';
   $('#po').innerHTML=curQ.o.map(v=>`<button class="opt" data-v="${esc(v)}">${disp(v)}</button>`).join('');}
 
-const ACTS={maths:[['explore','Number Explorer'],['practice','Practice Quiz'],['tables','Times Tables'],['fractions','Fraction Lab'],['clock','Clock and Time'],['money','Money'],['speed','Speed Maths']],english:[['phonics','Letter Sounds'],['say','Say It Right'],['word','Word Builder'],['sentence','Sentence Builder']]};
+const ACTS={maths:[['explore','Number Explorer'],['practice','Practice Quiz'],['tables','Times Tables'],['fractions','Fraction Lab'],['clock','Clock and Time'],['money','Money'],['speed','Speed Maths'],['bodmas','BODMAS'],['alglab','Algebra and Formulas'],['polylab','Monomials and Polynomials'],['geometry','Geometry']],english:[['phonics','Letter Sounds'],['say','Say It Right'],['word','Word Builder'],['sentence','Sentence Builder']]};
 /* ---------- ENGLISH data ---------- */
 const PH=[['A','apple','🍎','short a, as in apple'],['B','ball','⚽','b, as in ball'],['C','cat','🐱','hard c, as in cat'],['D','dog','🐶','d, as in dog'],['E','egg','🥚','short e, as in egg'],['F','fish','🐟','f, as in fish'],['G','goat','🐐','hard g, as in goat'],['H','hat','🎩','h, as in hat'],['I','insect','🐞','short i, as in insect'],['J','juice','🧃','j, as in juice'],['K','kite','🪁','k, as in kite'],['L','lion','🦁','l, as in lion'],['M','mango','🥭','m, as in mango'],['N','nest','🪺','n, as in nest'],['O','octopus','🐙','short o, as in octopus'],['P','parrot','🦜','p, as in parrot'],['Q','queen','👑','q with u says kw, as in queen'],['R','rabbit','🐰','r, as in rabbit'],['S','sun','☀️','s, as in sun'],['T','tiger','🐯','t, as in tiger'],['U','umbrella','☂️','short u, as in umbrella'],['V','van','🚐','v, as in van'],['W','watch','⌚','w, as in watch'],['X','fox','🦊','x says ks, as at the end of fox'],['Y','yo-yo','🪀','y, as in yo-yo'],['Z','zebra','🦓','z, as in zebra']];
 const VOWELS='AEIOU';
@@ -1757,6 +1767,147 @@ GEN.missing=c=>M_[c>=5?'letter':'box'].quiz(c);LABEL.missing='Missing numbers';
 GEN.algexp=c=>pick([M_.preLike,M_.addExpr,M_.preTerms,M_.value7,M_.preVar]).quiz(c);LABEL.algexp='Algebraic expressions';
 [2,3,4,5].forEach(c=>{const i=TOPICS[c].indexOf('division');TOPICS[c].splice(i+1,0,'missing');});
 TOPICS[7]=['intmul','integers','frac7','exponent','algexp','equation','poly','ratio','percent','profit','si','angles','stats'];
+/* ===== Class 6-7 Learning Zone labs + Class 6 advanced topics ===== */
+/* ---------- BODMAS engine ---------- */
+const OPEN='([{',CLOSE=')]}';
+function bTok(str){const s=str.replace(/\s+/g,'').replace(/−/g,'-').replace(/[x*]/g,'×').replace(/\//g,'÷').replace(/of/gi,'@');const T=[];let i=0;
+  while(i<s.length){const ch=s[i],prev=T[T.length-1];
+    if(/[\d.]/.test(ch)||(ch==='-'&&(prev==null||typeof prev==='string'&&prev!==')'&&!CLOSE.includes(prev))&&/[\d.]/.test(s[i+1]||''))){let j=i+1;while(j<s.length&&/[\d.]/.test(s[j]))j++;const n=+s.slice(i,j);if(isNaN(n))return null;T.push(n);i=j;continue;}
+    if('+-×÷@'.includes(ch)||OPEN.includes(ch)||CLOSE.includes(ch)){T.push(ch==='-'?'−':ch);i++;continue;}return null;}
+  let d=0,lastNum=false;for(const t of T){if(typeof t==='number'){if(lastNum)return null;lastNum=true;continue;}if(OPEN.includes(t)){if(lastNum)return null;d++;}else if(CLOSE.includes(t)){if(!lastNum)return null;d--;if(d<0)return null;}else{if(!lastNum)return null;lastNum=false;}}
+  return d===0&&lastNum&&T.length?T:null;}
+const bShow=t=>typeof t==='number'?(t<0?'−'+fmt(-t):fmt(N(t))):t==='@'?'of':t;
+const bJoin=A=>A.map(bShow).join(' ').replace(/([([{]) /g,'$1').replace(/ ([)\]}])/g,'$1');
+const bStr=(T,a,b)=>a==null?bJoin(T):[bJoin(T.slice(0,a)),`**${bJoin(T.slice(a,b+1))}**`,bJoin(T.slice(b+1))].filter(Boolean).join(' ').replace(/([([{]) \*\*/g,'$1**').replace(/\*\* ([)\]}])/g,'**$1');
+function bodmasSteps(str){let T=bTok(str);if(!T)return null;const out=[];let guard=0;
+  while(T.length>1&&guard++<60){let lo=0,hi=T.length-1;let o=-1;for(let i=0;i<T.length;i++){if(OPEN.includes(T[i]))o=i;else if(CLOSE.includes(T[i])){lo=o+1;hi=i-1;break;}}
+    if(o>=0&&hi-lo===0&&OPEN.includes(T[lo-1])){out.push({e:bStr(T,lo-1,hi+1),rule:'B: the bracket has just one number now, so remove the bracket.'});T.splice(hi+1,1);T.splice(lo-1,1);continue;}
+    let k=-1,rule='';for(const [ops,r] of [['@','O: work out "of" (it means ×).'],['×÷','D and M: divide or multiply, from left to right.'],['+−','A and S: add or subtract, from left to right.']]){for(let i=lo;i<=hi;i++)if(ops.includes(T[i])){k=i;break;}if(k>=0){rule=r;break;}}
+    if(k<0)return null;const a=T[k-1],b=T[k+1],op=T[k];let v;if(op==='÷'){if(b===0)return {err:'You cannot divide by 0.'};v=a/b;}else v=op==='+'?a+b:op==='−'?a-b:a*b;v=+N(v);
+    const inB=lo>0;out.push({e:bStr(T,k-1,k+1),rule:(inB?'B: inside the bracket first. ':'')+rule,calc:`${bShow(a)} ${op==='@'?'of':op} ${bShow(b)} = ${bShow(v)}`});T.splice(k-1,3,v);}
+  out.push({e:bStr(T),rule:'Done.',ans:T[0]});return out;}
+function genBodmas(c,nested){for(let k=0;k<200;k++){const r=()=>rand(2,c>=7?20:12),a=r(),b=r(),cc=r(),d=rand(2,9),e=rand(2,6),f=rand(2,9);
+  const temps=nested?[`${a} × [${b} + (${cc} − ${d})]`,`{${a} + [${b} × (${cc} − ${d})]} ÷ ${e}`,`${a*e} ÷ [${b} − (${cc} − ${d})]`,`[${a} + ${b} × (${d} + ${e})] − ${f}`,`${a} − [${b} − (${d} − ${e})]`]
+    :[`${a} + ${b} × ${cc}`,`(${a} + ${b}) × ${cc}`,`${a*d} ÷ ${d} + ${b} × ${e}`,`${a} + ${b} × (${cc} − ${d})`,`(${a} + ${b}) ÷ ${e} × ${f}`,`${a*e} ÷ ${e} − ${b} + ${f}`,`${a} − ${b} + ${cc} × ${d}`,`1/2 of ${2*a} + ${b} × ${e}`.replace('1/2 of','½ of')];
+  const ex=pick(temps).replace('½ of ',`${a} of `);const st=bodmasSteps(ex);if(!st||st.err)continue;const ans=st[st.length-1].ans;
+  if(Number.isInteger(ans)&&ans>=0&&ans<2000&&st.every(s=>!s.calc||!/\.|−\d/.test(s.calc.split('=')[1])))return {ex,st,ans};}return {ex:'2 + 3 × 4',st:bodmasSteps('2 + 3 × 4'),ans:14};}
+const BOD_RULE='B = Brackets, O = Of, D = Division, M = Multiplication, A = Addition, S = Subtraction. D and M are done left to right, then A and S left to right.';
+function bodmasLesson(ex,st){return {problem:ex,vis:eqs(st.map((s,i)=>[(i?'= ':'')+s.e,Math.min(i,st.length-1)])),
+  steps:st.slice(0,-1).map(s=>s.calc?`${s.rule} ${s.calc}.`:s.rule).concat([`Answer: **${bShow(st[st.length-1].ans)}**.`]).map((x,i)=>i===0?`${x}`:x)};}
+function mBodmas(c,nested){const {ex,st}=genBodmas(c,nested);return bodmasLesson(ex,st);}
+function qBodmas(c,nested){const {ex,st,ans}=genBodmas(c,nested);const T=bTok(ex);let lr=T.slice(),g=0;while(lr.length>1&&g++<40){const i=lr.findIndex(t=>typeof t==='string'&&!OPEN.includes(t)&&!CLOSE.includes(t));if(i<0){lr=lr.filter(t=>typeof t==='number');continue;}const a=lr[i-1],b=lr[i+1],op=lr[i];if(typeof a!=='number'||typeof b!=='number'){lr.splice(i,1);continue;}lr.splice(i-1,3,op==='+'?a+b:op==='−'?a-b:op==='÷'?a/b:a*b);}
+  const wrong=[lr[0],ans+rand(1,5),ans-rand(1,5),ans*2].filter(v=>Number.isFinite(v)&&Number.isInteger(v)&&v!==ans&&v>=0);
+  return {q:`Solve using BODMAS: ${ex}`,a:String(ans),o:strOpts(String(ans),shuffle(wrong.map(String))),why:st.slice(0,-1).map(s=>s.calc).join(', then ')+'.'};}
+M_.bodmas={name:'Order of operations',desc:BOD_RULE,input:true,form:'word',ph:'e.g. 18 ÷ 3 + 4 × (6 − 2)',pick:()=>[genBodmas(6).ex],check:(c,s)=>{const st=bodmasSteps(String(s));return !st?'Use numbers, + − × ÷, "of" and brackets, like 18 ÷ 3 + 4 × (6 − 2).':st.err||null;},
+  make:(c,s)=>{const ex=String(s||genBodmas(c).ex);return bodmasLesson(ex,bodmasSteps(ex));},quiz:c=>qBodmas(c)};
+M_.bodmasNest={name:'Brackets inside brackets',desc:'Solve the innermost bracket ( ) first, then [ ], then { }.',pick:()=>[],make:c=>mBodmas(c,true),quiz:c=>qBodmas(c,true)};
+/* ---------- polynomial reader ---------- */
+const SUPN={'²':2,'³':3,'⁴':4,'⁵':5,'⁶':6};
+function polyRead(str){const s=String(str).replace(/\s+/g,'').replace(/−/g,'-').replace(/X/g,'x');if(!s)return {err:'Type an expression, like 3x² + 2x − 5.'};
+  if(/\/x|x\^\(?-|[⁻]|√x|sqrt/.test(s))return {notPoly:true,why:'It has x in a fraction, under a root or with a negative power. A polynomial only has whole-number powers of x (0, 1, 2, 3 …).'};
+  const parts=s.split(/(?=[+-])/).filter(Boolean),terms=[];
+  for(const p of parts){const m=p.match(/^([+-]?)(\d+(?:\.\d+)?)?(x(?:\^(\d+)|([²³⁴⁵⁶]))?)?$/);if(!m||(!m[2]&&!m[3]))return {err:`I can't read "${p}". Write terms like 3x², −2x or 5.`};
+    const a=(m[1]==='-'?-1:1)*(m[2]!=null?+m[2]:1),pw=m[3]?(m[4]!=null?+m[4]:m[5]?SUPN[m[5]]:1):0;terms.push([a,pw]);}
+  const byP={};terms.forEach(([a,p])=>byP[p]=(byP[p]||0)+a);const comb=Object.keys(byP).map(Number).sort((x,y)=>y-x).map(p=>[+N(byP[p]),p]).filter(t=>t[0]!==0);
+  return {terms,comb,merged:comb.length<terms.length};}
+const PKIND=n=>n===0?'zero polynomial':n===1?'monomial (1 term)':n===2?'binomial (2 terms)':n===3?'trinomial (3 terms)':`polynomial with ${n} terms`;
+const DNAME={0:'constant',1:'linear',2:'quadratic',3:'cubic',4:'biquadratic'};
+function mPolyType(c,s){const R=s?polyRead(s):null;const T=R&&R.comb?R.comb:randPoly(pick([1,2,3,3,4]),c>=7?4:3),d=T.length?T[0][1]:0;
+  const rows=T.map(([a,p])=>({c:[polyStr([[a,p]]),sI(a),String(p)],s:1}));
+  return {problem:polyStr(T),vis:`<div class="fbs"><div class="ewrd poly">${esc(polyStr(T))}</div>${tableHTML(['Term','Coefficient','Power of x'],rows,1)}<div class="eqs"><div data-s="2">${esc(PKIND(T.length))}</div><div data-s="3">degree ${d} → ${esc(DNAME[d]||'degree '+d)}</div></div></div>`,
+    steps:[`Expression: ${polyStr(T)}.${R&&R.merged?' Like terms were joined first.':''}`,`List the terms: ${T.map(t=>polyStr([t])).join(', ')}. Each has a coefficient and a power of x.`,`Count the terms: ${T.length} → **${PKIND(T.length)}**. Mono = 1, bi = 2, tri = 3, poly = many.`,`The highest power of x is ${d}, so the degree is **${d}** → a **${DNAME[d]||'degree '+d}** polynomial.`]};}
+M_.polyType={name:'Monomial, binomial, trinomial',desc:'Count the terms to name it. The highest power of x is the degree.',input:true,form:'word',ph:'e.g. 4x³ − 2x + 7',pick:()=>[],check:(c,s)=>{if(!s)return null;const R=polyRead(s);return R.err||(R.notPoly?R.why:null);},make:(c,s)=>mPolyType(c,s),quiz:c=>genPoly(c)};
+function genPoly(c){const r=Math.random(),T=randPoly(pick([1,2,3,4]),c>=7?4:3);
+  if(r<.3)return {q:`What kind of expression is ${polyStr(T)}?`,a:PKIND(T.length).split(' (')[0],o:['monomial','binomial','trinomial','polynomial with 4 terms'],why:`Count the terms: ${T.length}.`};
+  if(r<.5)return {q:`What is the degree of ${polyStr(T)}?`,a:String(T[0][1]),o:strOpts(String(T[0][1]),shuffle(['0','1','2','3','4',String(T.length)])),why:'The degree is the highest power of x.'};
+  if(r<.65){const t=pick(T);return {q:`In ${polyStr(T)}, what is the coefficient of ${polyStr([[1,t[1]]])}?`,a:sI(t[0]),o:uniqOpts(sI(t[0]),[sI(-t[0]),String(t[1]),...T.filter(x=>x!==t).map(x=>sI(x[0]))]),why:'The coefficient is the number in front of the x part (with its sign).'};}
+  if(r<.8){const nps=['1/x + 2','√x + 1','x⁻² + 3','5/x'],yes=pick([polyStr(T),'7','x² − 1']),no=pick(nps);return Math.random()<.5?{q:`Which one is NOT a polynomial?`,a:no,o:shuffle([no,polyStr(T),'7','x² − 1'].filter((v,i,a)=>a.indexOf(v)===i)).slice(0,4),why:'A polynomial cannot have x in the bottom of a fraction, under a root, or with a negative power.'}:{q:`Is ${yes} a polynomial?`,a:'Yes',o:['Yes','No'],why:'Only whole-number powers of x, so yes.'};}
+  const d=T[0][1];return {q:`A polynomial of degree ${d} is called …`,a:DNAME[d],o:strOpts(DNAME[d],shuffle(Object.values(DNAME))),why:'1 linear, 2 quadratic, 3 cubic, 4 biquadratic.'};}
+/* ---------- Class 6 advanced: new topics ---------- */
+ADV[6]={div:ADV[6].div,hcf:ADV[6].hcf,ratio:ADV[6].ratio,bodmas:['bodmas','bodmasNest'],alg6:ADV[6].alg,poly6:['polyType','preTerms','preLike','addExpr','polyValue']};
+ADV_LABEL.bodmas='BODMAS';ADV_LABEL.alg6='Algebra basics and formulas';ADV_PATH[6].alg6=ADV_PATH[6].alg;ADV_LABEL.poly6='Monomials, binomials, polynomials';
+ADV_PATH[6].alg[0]='Class 5: letters for unknowns, formulas and patterns. BODMAS (above).';ADV_PATH[6].alg[2]='Monomials, binomials and polynomials (next topic).';
+ADV_PATH[6].bodmas=['Class 5: brackets and the order of + − × ÷.','B O D M A S, step by step, and brackets inside brackets.','Algebra: the same order is used to find the value of an expression.'];
+ADV_PATH[6].poly6=['Algebra basics and formulas (above).','Terms, coefficients, naming by number of terms, degree, like terms, adding.','Class 7: algebraic expressions, equations and graphs.'];
+delete ADV[7].integers;
+/* ---------- Learning Zone labs ---------- */
+function labShell(title,hint,body){return `<section class="card lab"><h2>${title}</h2><p class="hint">${hint}</p>${body}</section>`;}
+function stepList(st){return `<ol class="lsteps">${st.map(s=>`<li>${richB(s)}</li>`).join('')}</ol>`;}
+function renderBodmas(){$('#panel').innerHTML=labShell('BODMAS solver',esc(BOD_RULE),`<div class="bodl">${'BODMAS'.split('').map((l,i)=>`<span><b>${l}</b><small>${['Brackets','Of','Division','Multiplication','Addition','Subtraction'][i]}</small></span>`).join('')}</div>
+  <form class="row" id="bF"><input id="bIn" class="ain" style="flex:1;min-width:0" aria-label="Expression" value="${esc(genBodmas(S.cls).ex)}"><button class="btn" type="submit">Solve</button><button class="btn ghost" type="button" id="bNew">New example</button></form><p class="feedback bad" id="bE"></p><div id="bOut"></div>`);
+  const run=()=>{const st=bodmasSteps($('#bIn').value);$('#bE').textContent='';if(!st||st.err){$('#bE').textContent=st&&st.err||'Use numbers, + − × ÷, "of" and brackets, like 18 ÷ 3 + 4 × (6 − 2).';$('#bOut').innerHTML='';return;}
+    $('#bOut').innerHTML=`<div class="bsteps">${st.map((s,i)=>`<div><div class="be">${i?'= ':''}${richB(s.e)}</div><small>${esc(s.rule)}${s.calc?' '+esc(s.calc):''}</small></div>`).join('')}</div>`;};
+  $('#bF').onsubmit=e=>{e.preventDefault();run();};$('#bNew').onclick=()=>{$('#bIn').value=genBodmas(S.cls,Math.random()<.4).ex;run();};run();
+  const keep=[...$('#panel').childNodes];mcActivity({title:'BODMAS practice',hint:'Choose the right answer. Wrong answers often come from working left to right without BODMAS.',gen:c=>qBodmas(c,Math.random()<.35)});
+  const card=$('#panel').firstElementChild;$('#panel').innerHTML='';keep.forEach(n=>$('#panel').appendChild(n));$('#panel').appendChild(card);}
+const LFORMS=[['Perimeter of a square','P = 4 × s',['s'],v=>4*v.s,'cm'],['Area of a square','A = s × s',['s'],v=>v.s*v.s,'cm²'],['Perimeter of a rectangle','P = 2 × (l + b)',['l','b'],v=>2*(v.l+v.b),'cm'],['Area of a rectangle','A = l × b',['l','b'],v=>v.l*v.b,'cm²'],
+  ['Perimeter of a triangle','P = a + b + c',['a','b','c'],v=>v.a+v.b+v.c,'cm'],['Distance','d = v × t',['v','t'],v=>v.v*v.t,'km'],['Simple interest','SI = P × R × T ÷ 100',['P','R','T'],v=>v.P*v.R*v.T/100,'₹'],['Cost of many','C = n × p',['n','p'],v=>v.n*v.p,'₹']];
+const LNAME={s:'side',v:'speed in km per hour',l:'length',b:'breadth',a:'side a',c:'side c',t:'time',P:'principal',R:'rate %',T:'time in years',n:'number of items',p:'price of one'};
+function substitute(fm,v){return fm.split(' = ')[1].replace(/\b([a-zA-Z])\b/g,m=>v[m]!=null?v[m]:m);}
+function renderAlgLab(){const opts=LFORMS.map((f,i)=>`<option value="${i}">${esc(f[0])}: ${esc(f[1])}</option>`).join('');
+  $('#panel').innerHTML=labShell('Algebra and formulas','A letter (variable) stands for a number. A formula is a rule with letters. Put numbers in place of letters to get the answer.',
+   `<div class="labgrid"><div><h3>1. Use a formula</h3><select id="fSel" class="ain" aria-label="Formula">${opts}</select><div class="row" id="fIns"></div><div id="fOut"></div></div>
+    <div><h3>2. Value of an expression</h3><div class="row"><input id="xE" class="ain" style="flex:1;min-width:0" value="3x + 5" aria-label="Expression in x"><label class="row" style="gap:4px">x = <input id="xV" class="ain ninp" type="number" value="4" step="any" aria-label="Value of x"></label></div><div id="xOut"></div></div></div>`);
+  const draw=()=>{const F=LFORMS[+$('#fSel').value];$('#fIns').innerHTML=F[2].map(k=>`<label class="row" style="gap:4px">${k} =<input class="ain ninp fv" data-k="${k}" type="number" min="0" step="any" value="${rand(2,12)}" aria-label="${LNAME[k]}"></label>`).join('');
+    $('#fIns').querySelectorAll('input').forEach(i=>i.oninput=calc);calc();};
+  const calc=()=>{const F=LFORMS[+$('#fSel').value],v={};let ok=true;$('#fIns').querySelectorAll('input').forEach(i=>{v[i.dataset.k]=+i.value;if(i.value===''||+i.value<0)ok=false;});
+    $('#fOut').innerHTML=ok?stepList([`Formula: **${F[1]}** (${F[2].map(k=>`${k} = ${LNAME[k]}`).join(', ')})`,`Put in the numbers: ${F[1].split(' = ')[0]} = ${substitute(F[1],v)}`,`Answer: **${F[4]==='₹'?'₹'+fmt(N(F[3](v))):fmt(N(F[3](v)))+' '+F[4]}**`]):'<p class="hint">Fill in every box with a number.</p>';};
+  const val=()=>{const R=polyRead($('#xE').value),x=+$('#xV').value;if(R.err||R.notPoly||$('#xV').value===''){$('#xOut').innerHTML=`<p class="feedback bad">${esc(R.err||R.why||'Type a value for x.')}</p>`;return;}
+    const parts=R.comb.map(([a,p])=>({a,p,v:a*x**p}));const sx=x<0?`(${sI(x)})`:sI(x);
+    $('#xOut').innerHTML=stepList([`Expression: **${polyStr(R.comb)}**, with x = ${sI(x)}.`,`Replace x by ${sx}: ${parts.map(t=>t.p===0?sI(t.a):`${t.a===1?'':t.a===-1?'−':sI(t.a)+' × '}${sx}${t.p>1?sup(t.p):''}`).join(' + ').replace(/\+ −/g,'− ')}`,`Work out each term: ${parts.map(t=>sI(N(t.v))).join(', ')}`,`Add them: **${sI(N(parts.reduce((s,t)=>s+t.v,0)))}**`]);};
+  $('#fSel').onchange=draw;$('#xE').oninput=val;$('#xV').oninput=val;
+  draw();val();const keep=[...$('#panel').childNodes];
+  mcActivity({title:'Algebra practice',hint:'Writing in algebra, formulas, values and simple equations.',gen:c=>{const r=Math.random();if(r<.3)return GEN.algebra(6);const M=pick([M_.formula,M_.trial,M_.letter,M_.sticks]);const q=M.quiz(6);return q;}});
+  const card=$('#panel').firstElementChild;$('#panel').innerHTML='';keep.forEach(n=>$('#panel').appendChild(n));$('#panel').appendChild(card);}
+function renderPolyLab(){$('#panel').innerHTML=labShell('Monomials, binomials and polynomials','Type any expression in x. The lab finds its terms, joins like terms, names it and finds its degree.',
+  `<div class="row"><input id="pIn" class="ain" style="flex:1;min-width:0" value="4x² + 3x − 2x + 5" aria-label="Expression in x"><button class="btn ghost" id="pNew" type="button">New example</button></div>
+   <p class="hint">Tip: type x^2 or x² for x squared.</p><div class="kinds"><span><b>Monomial</b>1 term: 5x²</span><span><b>Binomial</b>2 terms: 3x + 4</span><span><b>Trinomial</b>3 terms: x² + 2x + 1</span><span><b>Polynomial</b>any number of terms, whole-number powers of x</span></div><div id="pOut"></div>`);
+  const run=()=>{const R=polyRead($('#pIn').value);if(R.err){$('#pOut').innerHTML=`<p class="feedback bad">${esc(R.err)}</p>`;return;}if(R.notPoly){$('#pOut').innerHTML=`<p class="feedback bad">Not a polynomial. ${esc(R.why)}</p>`;return;}
+    const T=R.comb,d=T.length?T[0][1]:0;$('#pOut').innerHTML=`<div class="tscroll">${tableHTML(['Term','Coefficient','Power of x'],R.terms.map(([a,p])=>({c:[polyStr([[a,p]]),sI(a),String(p)],s:0})),0)}</div>`+stepList([
+      `Terms you typed: ${R.terms.map(t=>polyStr([t])).join(', ')}.`,R.merged?`Join like terms (same power of x): **${polyStr(T)||'0'}**.`:'There are no like terms to join.',`Number of terms: ${T.length} → **${PKIND(T.length)}**.`,`Highest power of x: ${d} → degree **${d}**, a **${DNAME[d]||'degree '+d}** polynomial.`,
+      T.find(t=>t[1]===0)?`Constant term: ${sI(T.find(t=>t[1]===0)[0])}.`:'No constant term.']);};
+  $('#pIn').oninput=run;$('#pNew').onclick=()=>{$('#pIn').value=polyStr(randPoly(pick([1,2,3,4]),3));run();};run();
+  const keep=[...$('#panel').childNodes];mcActivity({title:'Polynomial practice',hint:'Name it, find the degree and the coefficients.',gen:genPoly});const card=$('#panel').firstElementChild;$('#panel').innerHTML='';keep.forEach(n=>$('#panel').appendChild(n));$('#panel').appendChild(card);}
+/* ---------- Class 7 Geometry lab ---------- */
+function angleKind(a){return a===0?'zero angle':a<90?'acute angle':a===90?'right angle':a<180?'obtuse angle':a===180?'straight angle':a<360?'reflex angle':'complete angle';}
+function angleDraw(a){const r=80,cx=100,cy=95,rad=a*Math.PI/180,x=cx+r*Math.cos(rad),y=cy-r*Math.sin(rad),ar=26,ax=cx+ar*Math.cos(rad),ay=cy-ar*Math.sin(rad),large=a>180?1:0;
+  return `<svg class="graph" viewBox="0 0 200 190" width="220" role="img" aria-label="An angle of ${a} degrees"><line class="arm" x1="${cx}" y1="${cy}" x2="${cx+r}" y2="${cy}"/><line class="arm" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>${a>0&&a<360?(a===90?`<path class="garc gc2" d="M${cx+16} ${cy}V${cy-16}H${cx}"/>`:`<path class="garc gc2" d="M${cx+ar} ${cy}A${ar} ${ar} 0 ${large} 0 ${ax.toFixed(1)} ${ay.toFixed(1)}"/>`):a===360?`<circle class="garc gc2" cx="${cx}" cy="${cy}" r="${ar}"/>`:''}<text class="galab gc2" x="${cx+34*Math.cos(rad/2)+(a>200?0:4)}" y="${cy-34*Math.sin(rad/2)+4}">${a}°</text></svg>`;}
+function triKindA(A){return A.some(x=>x===90)?'right-angled':A.some(x=>x>90)?'obtuse-angled':'acute-angled';}
+function triKindS(s){const [a,b,c]=s;return a===b&&b===c?'equilateral':a===b||b===c||a===c?'isosceles':'scalene';}
+const SHAPES=[['Rectangle',['l','b'],v=>[2*(v.l+v.b),v.l*v.b],'P = 2(l + b), A = l × b'],['Square',['s'],v=>[4*v.s,v.s*v.s],'P = 4s, A = s × s'],['Triangle',['b','h'],v=>[null,v.b*v.h/2],'A = ½ × base × height'],['Parallelogram',['b','h'],v=>[null,v.b*v.h],'A = base × height'],['Circle',['r'],v=>[2*22/7*v.r,22/7*v.r*v.r],'C = 2πr, A = πr² (π = 22/7)']];
+const SNAME={l:'length',b:'base / breadth',s:'side',h:'height',r:'radius'};
+function renderGeometry(){$('#panel').innerHTML=labShell('Geometry lab','Angles, triangles, and perimeter and area. Change the numbers and watch the answers change.',
+  `<div class="tabs" id="gTabs" role="tablist"><button data-g="ang" aria-pressed="true">Angles</button><button data-g="tri" aria-pressed="false">Triangles</button><button data-g="area" aria-pressed="false">Perimeter and area</button></div><div id="gBody"></div>`);
+  const tabs={ang:()=>{$('#gBody').innerHTML=`<label class="row">Angle: <input type="range" id="aR" min="0" max="360" value="50" style="flex:1"><b id="aV"></b></label><div class="labgrid"><div id="aPic" class="center"></div><div id="aInfo"></div></div>`;
+      const up=()=>{const a=+$('#aR').value;$('#aV').textContent=a+'°';$('#aPic').innerHTML=angleDraw(a);$('#aInfo').innerHTML=stepList([`${a}° is ${aan(angleKind(a))[0]} **${angleKind(a)}**. (acute < 90°, right = 90°, obtuse 90°–180°, straight = 180°, reflex > 180°)`,
+        a<=90?`Its **complement** is 90° − ${a}° = **${90-a}°** (two angles that add to 90°).`:'It has no complement (it is more than 90°).',a<=180?`Its **supplement** is 180° − ${a}° = **${180-a}°** (two angles that add to 180°).`:'It has no supplement (it is more than 180°).',
+        a<180?`If two lines cross making ${a}°, the **vertically opposite** angle is also ${a}°, and the angles next to it are ${180-a}° (a linear pair).`:`The angle that completes the full turn is 360° − ${a}° = ${360-a}°.`]);};$('#aR').oninput=up;up();},
+    tri:()=>{$('#gBody').innerHTML=`<div class="labgrid"><div><h3>Angles of a triangle</h3><div class="row"><label class="row" style="gap:4px">∠A <input id="tA" class="ain ninp" type="number" min="1" max="178" value="60"></label><label class="row" style="gap:4px">∠B <input id="tB" class="ain ninp" type="number" min="1" max="178" value="70"></label></div><div id="tAOut"></div></div>
+      <div><h3>Sides of a triangle</h3><div class="row"><input id="s1" class="ain ninp" type="number" min="1" value="5" aria-label="Side 1"><input id="s2" class="ain ninp" type="number" min="1" value="5" aria-label="Side 2"><input id="s3" class="ain ninp" type="number" min="1" value="8" aria-label="Side 3"></div><div id="tSOut"></div></div></div>`;
+      const ua=()=>{const A=+$('#tA').value,B=+$('#tB').value,C=180-A-B;$('#tAOut').innerHTML=!(A>0&&B>0)?'<p class="hint">Type two angles.</p>':C<=0?`<p class="feedback bad">∠A + ∠B = ${A+B}°. That is 180° or more, so there is no third angle: no triangle!</p>`:
+        stepList([`The three angles of a triangle always add up to **180°**.`,`∠C = 180° − ${A}° − ${B}° = **${C}°**.`,`It is an **${triKindA([A,B,C])}** triangle (${triKindA([A,B,C])==='right-angled'?'one angle is 90°':triKindA([A,B,C])==='obtuse-angled'?'one angle is more than 90°':'all angles are less than 90°'}).`,`**Exterior angle**: the outside angle at C is 180° − ${C}° = ${180-C}° = ∠A + ∠B (${A}° + ${B}°).`]);};
+      const us=()=>{const s=[+$('#s1').value,+$('#s2').value,+$('#s3').value];if(s.some(x=>!(x>0))){$('#tSOut').innerHTML='<p class="hint">Type three sides.</p>';return;}const o=s.slice().sort((a,b)=>a-b),ok=o[0]+o[1]>o[2],right=ok&&o[0]**2+o[1]**2===o[2]**2;
+        $('#tSOut').innerHTML=stepList([`Check: the two shorter sides must add to more than the longest. ${o[0]} + ${o[1]} = ${o[0]+o[1]} ${ok?'>':'≤'} ${o[2]} → ${ok?'**a triangle can be made** ✓':'**no triangle** ✗'}`].concat(ok?[`By sides it is **${triKindS(s)}** (equilateral: all sides equal, isosceles: two equal, scalene: none equal).`,
+          `Pythagoras: ${o[0]}² + ${o[1]}² = ${o[0]**2+o[1]**2}, ${o[2]}² = ${o[2]**2}. ${right?'Equal, so it is a **right-angled** triangle.':'Not equal, so it is not right-angled.'}`]:[]));};
+      ['tA','tB'].forEach(i=>$('#'+i).oninput=ua);['s1','s2','s3'].forEach(i=>$('#'+i).oninput=us);ua();us();},
+    area:()=>{$('#gBody').innerHTML=`<select id="shS" class="ain" aria-label="Shape">${SHAPES.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('')}</select><div class="row" id="shIn"></div><div id="shOut"></div>`;
+      const draw=()=>{const S0=SHAPES[+$('#shS').value];$('#shIn').innerHTML=S0[1].map(k=>`<label class="row" style="gap:4px">${SNAME[k]} <input class="ain ninp" data-k="${k}" type="number" min="1" step="any" value="${k==='r'?7:rand(3,12)}"></label>`).join('');$('#shIn').querySelectorAll('input').forEach(i=>i.oninput=calc);calc();};
+      const calc=()=>{const S0=SHAPES[+$('#shS').value],v={};let ok=true;$('#shIn').querySelectorAll('input').forEach(i=>{v[i.dataset.k]=+i.value;if(!(+i.value>0))ok=false;});if(!ok){$('#shOut').innerHTML='<p class="hint">Type every measurement.</p>';return;}const [p,a]=S0[2](v);
+        $('#shOut').innerHTML=stepList([`Formula: **${S0[3]}**`].concat(p!=null?[`${S0[0]==='Circle'?'Circumference':'Perimeter'} (distance around) = **${fmt(N(p))} cm**`]:[]).concat([`Area (space inside) = **${fmt(N(a))} cm²**`]));};$('#shS').onchange=draw;draw();}};
+  const go=g=>{$('#gTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));tabs[g]();};$('#gTabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.g);};go('ang');
+  const keep=[...$('#panel').childNodes];mcActivity({title:'Geometry practice',hint:'Angles, triangles, perimeter and area.',gen:genGeo});const card=$('#panel').firstElementChild;$('#panel').innerHTML='';keep.forEach(n=>$('#panel').appendChild(n));$('#panel').appendChild(card);}
+function genGeo(){const r=Math.random();
+  if(r<.15){const a=rand(5,85);return {q:`What is the complement of ${a}°?`,a:(90-a)+'°',o:strOpts((90-a)+'°',shuffle([(180-a)+'°',a+'°',(90+a)+'°'])),why:`Complementary angles add to 90°: 90 − ${a} = ${90-a}.`};}
+  if(r<.3){const a=rand(10,170);return {q:`What is the supplement of ${a}°?`,a:(180-a)+'°',o:strOpts((180-a)+'°',shuffle([(90-a>0?90-a:a+10)+'°',a+'°',(360-a)+'°'])),why:`Supplementary angles add to 180°: 180 − ${a} = ${180-a}.`};}
+  if(r<.45){const A=rand(20,90),B=rand(20,160-A),C=180-A-B;return {q:`Two angles of a triangle are ${A}° and ${B}°. Find the third angle.`,a:C+'°',o:strOpts(C+'°',shuffle([(C+10)+'°',(360-A-B)+'°',(A+B)+'°'])),why:`The angles of a triangle add to 180°: 180 − ${A} − ${B} = ${C}.`};}
+  if(r<.55){const a=rand(1,179);return {q:`What kind of angle is ${a}°?`,a:angleKind(a),o:['acute angle','right angle','obtuse angle','straight angle'].concat(a===90?[]:[]),why:'Acute < 90°, right = 90°, obtuse between 90° and 180°.'};}
+  if(r<.65){const A=rand(30,80),B=rand(30,80);return {q:`In a triangle, ∠A = ${A}° and ∠B = ${B}°. What is the exterior angle at C?`,a:(A+B)+'°',o:strOpts((A+B)+'°',shuffle([(180-A-B)+'°',(180-A)+'°',(A+B+10)+'°'])),why:`An exterior angle equals the sum of the two opposite interior angles: ${A} + ${B} = ${A+B}.`};}
+  if(r<.75){const [a,b,c]=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]]);return {q:`A right-angled triangle has sides ${a} cm and ${b} cm around the right angle. How long is the longest side?`,a:c+' cm',o:strOpts(c+' cm',shuffle([(a+b)+' cm',(c+1)+' cm',(c-1)+' cm'])),why:`Pythagoras: ${a}² + ${b}² = ${a*a+b*b} = ${c}².`};}
+  if(r<.85){const s=pick([[5,5,5],[6,6,4],[4,5,6],[7,7,9],[3,8,9]]);return {q:`A triangle has sides ${s.join(' cm, ')} cm. What kind is it?`,a:triKindS(s),o:['equilateral','isosceles','scalene'],why:'Equilateral: 3 equal sides; isosceles: 2 equal; scalene: none equal.'};}
+  const rr=pick([7,14,21]),l=rand(4,15),b=rand(3,12),k=Math.random();
+  if(k<.33)return {q:`Find the circumference of a circle with radius ${rr} cm. (π = 22/7)`,a:(2*22/7*rr)+' cm',o:strOpts((2*22/7*rr)+' cm',shuffle([(22/7*rr*rr)+' cm',(22/7*rr)+' cm',(2*rr)+' cm'])),why:`C = 2πr = 2 × 22/7 × ${rr} = ${2*22/7*rr}.`};
+  if(k<.66)return {q:`Find the area of a rectangle ${l} cm long and ${b} cm wide.`,a:(l*b)+' cm²',o:strOpts((l*b)+' cm²',shuffle([(2*(l+b))+' cm²',(l+b)+' cm²',(l*b+l)+' cm²'])),why:`Area = l × b = ${l} × ${b} = ${l*b}.`};
+  return {q:`Find the area of a triangle with base ${2*b} cm and height ${l} cm.`,a:(b*l)+' cm²',o:strOpts((b*l)+' cm²',shuffle([(2*b*l)+' cm²',(2*b+l)+' cm²',(b*l+2)+' cm²'])),why:`Area = ½ × base × height = ½ × ${2*b} × ${l} = ${b*l}.`};}
 
 S.advTopic=null;S.advM=0;let ADVL=null;
 function advForm(M){let k=0;const I=l=>`<input id="advI${k++}" class="ain ninp" type="number" inputmode="${M.neg?'text':'numeric'}" step="any"${M.neg?'':' min="0"'} aria-label="${l}">`;
@@ -2342,12 +2493,12 @@ Object.assign(ELABEL,{which12:'Which tense? (all 12)',art:'Articles and determin
   clause:'Clauses',cond:'If-sentences',reported:'Reported speech',pass7:'Passive voice (all tenses)',idiom:'Idioms',ows:'One-word substitutes',read7:'Reading and thinking'});
 
 /* ---------- shell ---------- */
-const RENDER={explore:renderExplore,practice:renderPractice,tables:renderTables,fractions:renderFractions,clock:renderClock,money:renderMoney,speed:renderSpeed,phonics:renderPhonics,say:renderSay,word:renderWord,sentence:renderSentence};
+const RENDER={bodmas:renderBodmas,alglab:renderAlgLab,polylab:renderPolyLab,geometry:renderGeometry,explore:renderExplore,practice:renderPractice,tables:renderTables,fractions:renderFractions,clock:renderClock,money:renderMoney,speed:renderSpeed,phonics:renderPhonics,say:renderSay,word:renderWord,sentence:renderSentence};
 const TONE=['sky','coral','leaf','mango'];
 const CLASSES=[2,3,4,5,6,7];
 const CLASS_INFO={2:'Numbers to 999 · tables 2, 3, 4, 5, 10 · short words',3:'Numbers to 9,999 · all tables · longer words',4:'Numbers to 99,999 · fractions, decimals · hard words',5:'Numbers in lakhs · percentages, HCF, LCM · hardest words',6:'Numbers in crores · integers, ratio, algebra · 12 tenses',7:'Equations with graphs · polynomials · clauses, idioms, passive voice'};
 const SUBJ_INFO={maths:['12','Maths','Numbers, tables, fractions, clock, money and more','sky'],english:['Aa','English','Letter sounds, saying words, spelling and sentences','coral']};
-const ACT_INFO={explore:['123','See everything about any number'],practice:['?','Questions on every topic, with a "How" for each answer'],tables:['×','Learn a table, then take a 10-question test'],
+const ACT_INFO={bodmas:['( )','Solve any sum step by step in BODMAS order'],alglab:['x','Formulas and values of expressions'],polylab:['x²','Name expressions and find their degree'],geometry:['∠','Angles, triangles, perimeter and area'],explore:['123','See everything about any number'],practice:['?','Questions on every topic, with a "How" for each answer'],tables:['×','Learn a table, then take a 10-question test'],
   fractions:['½','Colour parts of shapes to make fractions'],clock:['3:00','Read the clock and work with time'],money:['₹','Count rupees, find change and make bills'],speed:['60s','Answer as many as you can in 60 seconds'],
   phonics:['Aa','Hear the sound of every letter A to Z'],say:['a·b','Break long words into parts and say them'],word:['abc','Spell words from a picture or a clue'],sentence:['A b.','Put words in order to make a sentence']};
 let route={cls:null,subj:null,act:null};
@@ -2362,19 +2513,21 @@ window.addEventListener('hashchange',()=>{const r=parseHash();if(toHash(r)!==toH
 const parent=r=>r.z?{all:r.all,cls:r.cls,subj:r.subj}:r.subj&&r.cls?{cls:r.cls}:{cls:null,subj:null,act:null};
 function item(tone,ic,title,sub,target,small){return `<button class="mitem" style="--c:var(--${tone});--cs:var(--${tone}-soft)" data-go="${target}"><span class="ic${small?' sm':''}">${esc(ic)}</span><span class="mt"><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="chev" aria-hidden="true">›</span></button>`;}
 function crumbsHTML(cr){return cr.map(([t,h],i)=>i===cr.length-1||h==null?`<span aria-current="page">${esc(t)}</span>`:`<button data-go="${h}">${esc(t)}</button>`).join('<span class="sep">›</span>');}
+const ACT_ONLY={bodmas:[6],alglab:[6],polylab:[6],geometry:[7]},ACT_NOT={explore:[6,7],tables:[6,7],fractions:[6,7],clock:[6,7]};
+function actsFor(r){const L=ACTS[r.subj];if(r.subj!=='maths')return L;if(r.all)return L;const c=r.cls;return L.filter(([k])=>!(ACT_NOT[k]||[]).includes(c)&&(!ACT_ONLY[k]||ACT_ONLY[k].includes(c)));}
 function showSub(r){const menu=$('#menu'),acts=$('#acts'),lvl=$('#lvl'),nm=SUBJ_INFO[r.subj][1],base={all:r.all,cls:r.cls,subj:r.subj};$('#zone').hidden=true;
   const cr=[['Home','']];if(r.cls)cr.push([`Class ${r.cls}`,toHash({cls:r.cls})]);cr.push([r.all?`${nm} · all classes`:nm,r.z?toHash(base):null]);if(r.z)cr.push([r.z==='adv'?'Advanced Topics':'Learning Zone',null]);
   $('#crumbs').innerHTML=crumbsHTML(cr);
   if(!r.z){acts.hidden=true;acts.innerHTML='';$('#panel').innerHTML='';menu.hidden=false;const tone=SUBJ_INFO[r.subj][3],TB=r.subj==='maths'?ADV:EADV;
     const nAdv=r.all?CLASSES.reduce((a,c)=>a+Object.keys(TB[c]).length,0):Object.keys(TB[r.cls]).length;
     menu.innerHTML=`<h2>${r.all?`${nm}: Class 2 to 7`:`Class ${r.cls} ${nm}`}</h2>`
-      +item(tone,'▶','Learning Zone',`${ACTS[r.subj].length} activities${r.all?' for every class':''}: ${ACTS[r.subj].map(x=>x[1]).join(', ')}`,toHash({...base,z:'learn'}))
+      +item(tone,'▶','Learning Zone',`${actsFor(r).length} activities${r.all?' for every class':''}: ${actsFor(r).map(x=>x[1]).join(', ')}`,toHash({...base,z:'learn'}))
       +item(r.subj==='maths'?'leaf':'mango','★','Advanced Topics',`${nAdv} topics${r.all?' from Class 2 to 7':''}, ${r.subj==='maths'?'with step-by-step methods':'with grammar rules step by step'}`,toHash({...base,z:'adv'}));return;}
   menu.hidden=true;menu.innerHTML='';
   if(r.z==='adv'){acts.hidden=true;acts.innerHTML='';renderAdvanced();return;}
-  const act=r.act||S.act[r.subj]||ACTS[r.subj][0][0];S.subject=r.subj;S.act[r.subj]=act;
+  const AL=actsFor(r),ok=k=>AL.some(x=>x[0]===k);let act=[r.act,S.act[r.subj]].find(k=>k&&ok(k))||AL[0][0];S.subject=r.subj;S.act[r.subj]=act;
   acts.hidden=false;acts.style.setProperty('--accent',r.subj==='maths'?'var(--sky)':'var(--coral)');
-  acts.innerHTML=ACTS[r.subj].map(([k,t])=>`<button data-act="${k}" aria-pressed="${k===act}">${esc(t)}</button>`).join('');
+  acts.innerHTML=AL.map(([k,t])=>`<button data-act="${k}" aria-pressed="${k===act}">${esc(t)}</button>`).join('');
   if(r.all){lvl.hidden=false;lvl.innerHTML=`<span>Class level</span>${CLASSES.map(c=>`<button data-c="${c}" aria-pressed="${c===S.cls}">Class ${c}</button>`).join('')}`;}
   RENDER[act]();}
 function show(){clearInterval(window.__spd);KP=null;try{speechSynthesis.cancel();}catch(e){}
