@@ -432,6 +432,9 @@ b.em{color:var(--coral)}
 .shp .cline{stroke:var(--coral);stroke-width:4;stroke-linecap:round}.shp .dtick{stroke:var(--ink);stroke-width:2}.shp .coin{fill:none;stroke:var(--sky);stroke-width:1.5}
 .shp .sl{font-size:14px;font-weight:800;fill:var(--ink);text-anchor:middle;font-style:italic}.shp .sl.big{font-style:normal;font-size:12px;fill:var(--coral)}.shp .sl.small{font-style:normal;font-size:11px}.shp .sl.wn{fill:var(--coral);font-style:normal}
 .lsteps li.later{display:none}.lsteps li.now{color:var(--ink);font-weight:700}
+.rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.rules li{padding:8px 12px;border-radius:12px;background:var(--surface-2);border-left:5px solid var(--sky)}.rules b{display:block}.rules small{color:var(--muted);font-weight:700}
+.pl .sidel{font-size:13px;font-weight:800;fill:var(--coral);font-style:normal}.pl .shf{fill:var(--sky-soft);stroke:var(--ink);stroke-width:3}.pl .dashl{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4}
+.qshape svg{max-width:240px;height:auto}.qshape [data-s]:not([data-s="0"]){display:none}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -993,7 +996,7 @@ function mcActivity(cfg){let q,right=0,asked=0;
     <p class="feedback" id="mF"></p><p class="why" id="mW" hidden></p>
     <div class="row" style="justify-content:center"><button class="btn ghost" id="mSay">${SPK} Read question</button><button class="btn" id="mNext">Next question</button></div></section>`;
   const show=v=>cfg.fmt?cfg.fmt(v):disp(v);
-  function next(){q=cfg.gen(S.cls);$('#mVis').innerHTML=cfg.visual?cfg.visual(q):'';$('#mQ').innerHTML=rich(q.q);
+  function next(){q=cfg.gen(S.cls);$('#mVis').innerHTML=cfg.visual?cfg.visual(q):(q.vis?`<div class="center">${q.vis}</div>`:'');$('#mQ').innerHTML=rich(q.q);
     $('#mF').textContent='';$('#mF').className='feedback';$('#mW').hidden=true;
     $('#mO').style.gridTemplateColumns=q.o.length===3?'repeat(3,1fr)':'1fr 1fr';
     $('#mO').innerHTML=q.o.map(v=>`<button class="opt" data-v="${esc(v)}">${show(v)}</button>`).join('');}
@@ -1908,18 +1911,6 @@ function renderGeometry(){$('#panel').innerHTML=labShell('Geometry lab','Angles,
         $('#shOut').innerHTML=stepList([`Formula: **${S0[3]}**`].concat(p!=null?[`${S0[0]==='Circle'?'Circumference':'Perimeter'} (distance around) = **${fmt(N(p))} cm**`]:[]).concat([`Area (space inside) = **${fmt(N(a))} cm²**`]));};$('#shS').onchange=draw;draw();}};
   const go=g=>{$('#gTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));tabs[g]();};$('#gTabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.g);};go('ang');
   const keep=[...$('#panel').childNodes];mcActivity({title:'Geometry practice',hint:'Angles, triangles, perimeter and area.',gen:genGeo});const card=$('#panel').firstElementChild;$('#panel').innerHTML='';keep.forEach(n=>$('#panel').appendChild(n));$('#panel').appendChild(card);}
-function genGeo(){const r=Math.random();
-  if(r<.15){const a=rand(5,85);return {q:`What is the complement of ${a}°?`,a:(90-a)+'°',o:strOpts((90-a)+'°',shuffle([(180-a)+'°',a+'°',(90+a)+'°'])),why:`Complementary angles add to 90°: 90 − ${a} = ${90-a}.`};}
-  if(r<.3){const a=rand(10,170);return {q:`What is the supplement of ${a}°?`,a:(180-a)+'°',o:strOpts((180-a)+'°',shuffle([(90-a>0?90-a:a+10)+'°',a+'°',(360-a)+'°'])),why:`Supplementary angles add to 180°: 180 − ${a} = ${180-a}.`};}
-  if(r<.45){const A=rand(20,90),B=rand(20,160-A),C=180-A-B;return {q:`Two angles of a triangle are ${A}° and ${B}°. Find the third angle.`,a:C+'°',o:strOpts(C+'°',shuffle([(C+10)+'°',(360-A-B)+'°',(A+B)+'°'])),why:`The angles of a triangle add to 180°: 180 − ${A} − ${B} = ${C}.`};}
-  if(r<.55){const a=rand(1,179);return {q:`What kind of angle is ${a}°?`,a:angleKind(a),o:['acute angle','right angle','obtuse angle','straight angle'].concat(a===90?[]:[]),why:'Acute < 90°, right = 90°, obtuse between 90° and 180°.'};}
-  if(r<.65){const A=rand(30,80),B=rand(30,80);return {q:`In a triangle, ∠A = ${A}° and ∠B = ${B}°. What is the exterior angle at C?`,a:(A+B)+'°',o:strOpts((A+B)+'°',shuffle([(180-A-B)+'°',(180-A)+'°',(A+B+10)+'°'])),why:`An exterior angle equals the sum of the two opposite interior angles: ${A} + ${B} = ${A+B}.`};}
-  if(r<.75){const [a,b,c]=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]]);return {q:`A right-angled triangle has sides ${a} cm and ${b} cm around the right angle. How long is the longest side?`,a:c+' cm',o:strOpts(c+' cm',shuffle([(a+b)+' cm',(c+1)+' cm',(c-1)+' cm'])),why:`Pythagoras: ${a}² + ${b}² = ${a*a+b*b} = ${c}².`};}
-  if(r<.85){const s=pick([[5,5,5],[6,6,4],[4,5,6],[7,7,9],[3,8,9]]);return {q:`A triangle has sides ${s.join(' cm, ')} cm. What kind is it?`,a:triKindS(s),o:['equilateral','isosceles','scalene'],why:'Equilateral: 3 equal sides; isosceles: 2 equal; scalene: none equal.'};}
-  const rr=pick([7,14,21]),l=rand(4,15),b=rand(3,12),k=Math.random();
-  if(k<.33)return {q:`Find the circumference of a circle with radius ${rr} cm. (π = 22/7)`,a:(2*22/7*rr)+' cm',o:strOpts((2*22/7*rr)+' cm',shuffle([(22/7*rr*rr)+' cm',(22/7*rr)+' cm',(2*rr)+' cm'])),why:`C = 2πr = 2 × 22/7 × ${rr} = ${2*22/7*rr}.`};
-  if(k<.66)return {q:`Find the area of a rectangle ${l} cm long and ${b} cm wide.`,a:(l*b)+' cm²',o:strOpts((l*b)+' cm²',shuffle([(2*(l+b))+' cm²',(l+b)+' cm²',(l*b+l)+' cm²'])),why:`Area = l × b = ${l} × ${b} = ${l*b}.`};
-  return {q:`Find the area of a triangle with base ${2*b} cm and height ${l} cm.`,a:(b*l)+' cm²',o:strOpts((b*l)+' cm²',shuffle([(2*b*l)+' cm²',(2*b+l)+' cm²',(b*l+2)+' cm²'])),why:`Area = ½ × base × height = ½ × ${2*b} × ${l} = ${b*l}.`};}
 /* ===== Geometry: Class 5 angles + parallel lines, Class 7 shape formulas and mensuration ===== */
 const R2D=Math.PI/180,f1=x=>+x.toFixed(1);
 /* ---------- parallel lines cut by two slanted lines ---------- */
@@ -1931,38 +1922,35 @@ function pairKind(a,b){for(const k in PAIRS)if(PAIRS[k][3].some(([x,y])=>(x===a&
 /* draws lines AB and CD (parallel) cut by transversal(s). opts: t1, t2 (angles from AB, deg), act (1|2 which carries labels 1..8), hl: {angleNo: cls}, s: stage map {angleNo: stage}, vals: show values */
 function parSVG(o){const W=360,H=260,y1=70,y2=195,t=o.act===2?o.t2:o.t1,X1=o.act===2?240:110;
   const line=(t0,xm)=>{const k=1/Math.tan(t0*R2D),xa=xm+k*(y2-y1)/2,xb=xm-k*(y2-y1)/2;return {P:[xa,y1],Q:[xb,y2],draw:`<line class="tl" x1="${f1(xa+k*50)}" y1="${y1-50}" x2="${f1(xb-k*50)}" y2="${y2+50}"/>`};};
-  const T1=line(o.t1,115),T2=o.t2?line(o.t2,265):null,T=o.act===2?T2:T1;
+  const T1=line(o.t1,o.t2?120:180),T2=o.t2?line(o.t2,255):null,T=o.act===2?T2:T1;
   const arc=(c,a0,a1,r)=>{const p=a=>[f1(c[0]+r*Math.cos(a*R2D)),f1(c[1]-r*Math.sin(a*R2D))];const [x0,y0]=p(a0),[x2,y2b]=p(a1);return `M${x0} ${y0}A${r} ${r} 0 0 0 ${x2} ${y2b}`;};
   const R={1:[t,180],2:[0,t],3:[180,t+180],4:[t+180,360]},parts=[];
-  [[T.P,0],[T.Q,4]].forEach(([c,off])=>[1,2,3,4].forEach(i=>{const n=i+off,[a0,a1]=R[i],mid=(a0+a1)/2,rr=Math.min(28,14+(a1-a0)/9),cls=(o.hl&&o.hl[n])||'',st=o.s&&o.s[n]!=null?` data-s="${o.s[n]}"`:'',hh=o.h&&o.h[n]!=null?` data-h="${o.h[n]}"`:'';
-    const lx=c[0]+(rr+15)*Math.cos(mid*R2D),ly=c[1]-(rr+15)*Math.sin(mid*R2D);
-    parts.push(`<g class="ang ${cls}"${st}${hh}><path d="${arc(c,a0,a1,rr)}"/><text x="${f1(lx)}" y="${f1(ly+4)}">${o.vals?angVal(t,n)+'°':n}</text></g>`);}));
+  [[T.P,0],[T.Q,4]].forEach(([c,off])=>[1,2,3,4].forEach(i=>{const n=i+off;if(o.only&&!(o.lab&&o.lab[n]!=null)&&!(o.hl&&o.hl[n]))return;const [a0,a1]=R[i],mid=(a0+a1)/2,rr=Math.min(28,14+(a1-a0)/9),cls=(o.hl&&o.hl[n])||'',st=o.s&&o.s[n]!=null?` data-s="${o.s[n]}"`:'',hh=o.h&&o.h[n]!=null?` data-h="${o.h[n]}"`:'';
+    const lr2=rr+(o.vals==='both'?24:15),lx=c[0]+lr2*Math.cos(mid*R2D),ly=c[1]-lr2*Math.sin(mid*R2D);
+    parts.push(`<g class="ang ${cls}"${st}${hh}><path d="${arc(c,a0,a1,rr)}"/><text x="${f1(lx)}" y="${f1(ly+4)}">${o.lab&&o.lab[n]!=null?o.lab[n]:o.vals==='both'?`∠${n} ${angVal(t,n)}°`:o.vals?angVal(t,n)+'°':n}</text></g>`);}));
   const arrows=y=>`<path class="parr" d="M${W-62} ${y-5}l7 5l-7 5M${W-54} ${y-5}l7 5l-7 5"/>`;
   const pts=[['A',12,y1-8],['B',W-22,y1-8],['C',12,y2+16],['D',W-22,y2+16],[o.act===2?'R':'P',T.P[0]-4,T.P[1]+16],[o.act===2?'S':'Q',T.Q[0]+4,T.Q[1]-6]];
   return `<svg class="graph pl" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="Two parallel lines AB and CD cut by slanted lines" style="width:100%;max-width:460px;height:auto"><line class="pline" x1="10" y1="${y1}" x2="${W-10}" y2="${y1}"/><line class="pline" x1="10" y1="${y2}" x2="${W-10}" y2="${y2}"/>${arrows(y1)}${arrows(y2)}
    ${T1.draw.replace('class="tl"',`class="tl${o.act===2?' dim':''}"`)}${T2?T2.draw.replace('class="tl"',`class="tl${o.act===2?'':' dim'}"`):''}${parts.join('')}${pts.map(([l,x,y])=>`<text class="ptl" x="${f1(x)}" y="${f1(y)}">${l}</text>`).join('')}<circle class="pdot" cx="${f1(T.P[0])}" cy="${y1}" r="3"/><circle class="pdot" cx="${f1(T.Q[0])}" cy="${y2}" r="3"/></svg>`;}
 const NOTES=[['∠','angle: ∠PQR means the angle at Q, between rays QP and QR (the vertex letter is always in the middle)'],['°','degree, the unit for measuring angles; a full turn is 360°'],['∥','is parallel to: AB ∥ CD means the lines never meet (shown by matching arrow marks)'],['⊥','is perpendicular to: the lines meet at 90°'],['∟','a small square at a corner marks a right angle (90°)'],['AB with ↔','line AB goes on forever both ways; with → it is ray AB (one end); with a bar it is line segment AB (two ends)'],['transversal','a line that cuts two or more lines, like PQ here']];
 /* Learning Zone: Class 5 angles */
-function renderAngles5(){$('#panel').innerHTML=labShell('Angles and parallel lines','AB ∥ CD are two parallel lines. The slanted lines cut across them. Move the slider, pick a slanted line and a kind of angle pair.',
-  `<div class="row"><label class="row" style="flex:1">Slant: <input type="range" id="pT" min="30" max="150" value="60" style="flex:1" aria-label="Angle of the slanted line"><b id="pTv"></b></label></div>
+function renderAngles5(){$('#panel').innerHTML=labShell('Angles and parallel lines','AB ∥ CD, and the two slanted lines PQ ∥ RS are parallel too. Move the slider: both slanted lines turn together, and all the angles change together.',
+  `<div class="row"><label class="row" style="flex:1">Slant: <input type="range" id="pT" min="40" max="140" value="60" style="flex:1" aria-label="Angle of the slanted line"><b id="pTv"></b></label></div>
    <div class="tabs" id="pAct"><button data-a="1" aria-pressed="true">Slanted line PQ</button><button data-a="2" aria-pressed="false">Slanted line RS</button></div>
    <div class="tabs" id="pPair">${Object.keys(PAIRS).map((k,i)=>`<button data-p="${k}" aria-pressed="${i===0}">${PAIRS[k][0]}</button>`).join('')}<button data-p="all" aria-pressed="false">All angles</button></div>
-   <div class="center" id="pPic"></div><div id="pInfo"></div><h3>Signs and names</h3><ul class="notes">${NOTES.map(([s,t])=>`<li><b>${esc(s)}</b> ${esc(t)}</li>`).join('')}</ul>`);
-  let act=1,pair='corr';const t2=()=>180-(+$('#pT').value)+10>170?170:Math.max(30,180-(+$('#pT').value)+10);
+   <div class="center" id="pPic"></div><div id="pInfo"></div><h3>Angle rules</h3><ul class="rules" id="pRules"></ul><h3>Signs and names</h3><ul class="notes">${NOTES.map(([s,t])=>`<li><b>${esc(s)}</b> ${esc(t)}</li>`).join('')}</ul>`);
+  let act=1,pair='corr';const t2=()=>+$('#pT').value;
   const draw=()=>{const t1=+$('#pT').value,tt=act===2?t2():t1;$('#pTv').textContent=tt+'°';const hl={},cols=['hlA','hlB','hlC','hlD'];
     if(pair!=='all')PAIRS[pair][3].forEach(([a,b],i)=>{hl[a]=hl[b]=cols[i%4];});
-    $('#pPic').innerHTML=parSVG({t1,t2:t2(),act,hl,vals:true});const L=act===2?['R','S']:['P','Q'];
+    $('#pPic').innerHTML=parSVG({t1,t2:t2(),act,hl,vals:'both'});const L=act===2?['R','S']:['P','Q'];
     $('#pInfo').innerHTML=pair==='all'?stepList([`At ${L[0]} and at ${L[1]} there are 4 angles each: 8 angles in all.`,`Four of them are **${tt}°** (∠2, ∠3, ∠6, ∠7) and four are **${180-tt}°** (∠1, ∠4, ∠5, ∠8).`,`${tt}° + ${180-tt}° = 180°, because they make a straight line.`]):
       stepList([`**${PAIRS[pair][0]}**: ${PAIRS[pair][1]}.`,`Pairs: ${PAIRS[pair][3].map(([a,b])=>`∠${a} and ∠${b}`).join(', ')}.`,`They are **${PAIRS[pair][2]}**: ${PAIRS[pair][3].slice(0,2).map(([a,b])=>`∠${a} = ${angVal(tt,a)}°, ∠${b} = ${angVal(tt,b)}°`).join('; ')}.`,
-        pair==='corr'||pair==='altI'||pair==='altE'||pair==='coI'?'This works only because AB ∥ CD. If the lines were not parallel, these pairs would not match.':'This is true for any two crossing lines, parallel or not.']);};
+        pair==='corr'||pair==='altI'||pair==='altE'||pair==='coI'?'This works only because AB ∥ CD. If the lines were not parallel, these pairs would not match.':'This is true for any two crossing lines, parallel or not.']);
+    const a=tt,b=180-tt,RU=[['Vertically opposite angles are equal.',`∠1 = ∠4 = ${b}°, ∠2 = ∠3 = ${a}°`],['A linear pair adds up to 180°.',`∠1 + ∠2 = ${b}° + ${a}° = 180°`],['Corresponding angles are equal.',`∠2 = ∠6 = ${a}°, ∠1 = ∠5 = ${b}°`],['Alternate interior angles are equal.',`∠3 = ∠6 = ${a}°, ∠4 = ∠5 = ${b}°`],['Alternate exterior angles are equal.',`∠1 = ∠8 = ${b}°, ∠2 = ∠7 = ${a}°`],['Co-interior angles add up to 180°.',`∠3 + ∠5 = ${a}° + ${b}° = 180°`],['Angles on a straight line add up to 180°. Angles around a point add up to 360°.',`${a}° + ${b}° + ${a}° + ${b}° = 360°`],['PQ ∥ RS, so the angles at R and S are the same as at P and Q.',`the slant is ${a}° on both lines`]];
+    $('#pRules').innerHTML=RU.map(([r,e])=>`<li><b>${r}</b><small>${e}</small></li>`).join('');};
   $('#pT').oninput=draw;$('#pAct').onclick=e=>{const b=e.target.closest('button');if(!b)return;act=+b.dataset.a;$('#pAct').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();};
   $('#pPair').onclick=e=>{const b=e.target.closest('button');if(!b)return;pair=b.dataset.p;$('#pPair').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();};draw();
   const keep=[...$('#panel').childNodes];mcActivity({title:'Angles practice',hint:'AB ∥ CD in every question. Use the angle pairs.',gen:genAng5});const card=$('#panel').firstElementChild;$('#panel').innerHTML='';keep.forEach(n=>$('#panel').appendChild(n));$('#panel').appendChild(card);}
-function genAng5(){const t=pick([35,40,45,50,55,60,65,70,75,80,100,110,115,120,125,130]),r=Math.random();
-  if(r<.45){const k=pick(Object.keys(PAIRS).filter(x=>x!=='lin')),[a,b]=pick(PAIRS[k][3]);const va=angVal(t,a),vb=angVal(t,b);return {q:`AB ∥ CD. ∠${a} = ${va}°. ∠${a} and ∠${b} are ${PAIRS[k][0].toLowerCase()}. Find ∠${b}.`,a:vb+'°',o:strOpts(vb+'°',shuffle([(180-vb)+'°',(90-vb>0?90-vb:vb+10)+'°',(360-vb)+'°'].filter(x=>x!==vb+'°'))),why:`${PAIRS[k][0]} are ${PAIRS[k][2]}.`};}
-  if(r<.75){const k=pick(Object.keys(PAIRS).filter(x=>x!=='lin')),[a,b]=pick(PAIRS[k][3]);return {q:`In the picture of AB ∥ CD cut by PQ, what kind of pair are ∠${a} and ∠${b}?`,a:PAIRS[k][0],o:shuffle(shuffle(['corr','altI','coI','vert','altE'].filter(x=>x!==k)).slice(0,3).concat([k])).map(x=>PAIRS[x][0]),why:`${PAIRS[k][0]}: ${PAIRS[k][1]}.`};}
-  if(r<.9){const x=rand(20,160);return {q:`Two angles make a straight line. One is ${x}°. What is the other?`,a:(180-x)+'°',o:strOpts((180-x)+'°',shuffle([(x)+'°',(360-x)+'°',(90-x>0?90-x:x-10)+'°'])),why:`Angles on a straight line add up to 180°: 180 − ${x} = ${180-x}.`};}
-  const [s,m]=pick(NOTES.slice(0,5));return {q:`What does the sign ${s} mean?`,a:m.split(':')[0].split(',')[0],o:uniqOpts(m.split(':')[0].split(',')[0],NOTES.slice(0,5).map(n=>n[1].split(':')[0].split(',')[0])),why:m};}
 /* Advanced: Class 5 angle lessons */
 function mPar8(c){const t=pick([40,50,55,60,65,70,75,110,120,125]),k=pick([1,2,3,4,5,6,7,8]),v=angVal(t,k);const s={};for(let i=1;i<=8;i++)s[i]=i===k?0:null;
   const order=[1,2,3,4,5,6,7,8].filter(i=>i!==k),hl={[k]:'hlA'};const st={};order.forEach((n,i)=>st[n]=Math.min(1+Math.floor(i/2),4));
@@ -1978,10 +1966,72 @@ function mNotation(c){const L=shuffle(['A','B','C','D','E','F','P','Q','R','X','
 function mStraight(c){const around=Math.random()<.4,a=rand(30,110),b=rand(20,around?120:170-a),x=around?360-a-b-90:180-a-b;
   return around?{problem:`Angles around a point: 90°, ${a}°, ${b}° and x. Find x.`,vis:eqs([[`90° + ${a}° + ${b}° + x = 360°`,1],[`${90+a+b}° + x = 360°`,2],[`x = 360° − ${90+a+b}° = ${x}°`,3]]),steps:['All the angles around a point make a full turn.','A full turn is **360°**.',`Add the angles we know: 90 + ${a} + ${b} = ${90+a+b}.`,`x = 360 − ${90+a+b} = **${x}°**.`]}
    :{problem:`Angles on a straight line: ${a}°, ${b}° and x. Find x.`,vis:eqs([[`${a}° + ${b}° + x = 180°`,1],[`${a+b}° + x = 180°`,2],[`x = 180° − ${a+b}° = ${x}°`,3]]),steps:['Angles that sit together on a straight line make a half turn.','A straight angle is **180°**.',`Add the angles we know: ${a} + ${b} = ${a+b}.`,`x = 180 − ${a+b} = **${x}°**.`]};}
+/* ---------- quiz diagrams ---------- */
+const dP=(c,a,r)=>[c[0]+r*Math.cos(a*R2D),c[1]-r*Math.sin(a*R2D)];
+function arcAt(c,a0,a1,r,cls,lab,lr){const [x0,y0]=dP(c,a0,r),[x1,y1]=dP(c,a1,r),big=((a1-a0+360)%360)>180?1:0,mid=a0+((a1-a0+360)%360)/2,[lx,ly]=dP(c,mid,lr||r+14);
+  const right=Math.abs(((a1-a0+360)%360)-90)<.5;
+  return `<g class="ang ${cls||''}">${right?`<path d="M${f1(dP(c,a0,14)[0])} ${f1(dP(c,a0,14)[1])}L${f1(dP(c,a0,14)[0]+dP([0,0],a1,14)[0])} ${f1(dP(c,a0,14)[1]+dP([0,0],a1,14)[1])}L${f1(dP(c,a1,14)[0])} ${f1(dP(c,a1,14)[1])}"/>`:`<path d="M${f1(x0)} ${f1(y0)}A${r} ${r} 0 ${big} 0 ${f1(x1)} ${f1(y1)}"/>`}${lab!=null?`<text x="${f1(lx)}" y="${f1(ly+4)}">${lab}</text>`:''}</g>`;}
+function fitSVG(pts,inner,lab,maxW){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),pad=44,x0=Math.min(...xs)-pad,y0=Math.min(...ys)-pad,w=Math.max(...xs)-x0+pad,h=Math.max(...ys)-y0+pad;
+  return `<svg class="graph pl qfig" viewBox="${f1(x0)} ${f1(y0)} ${f1(w)} ${f1(h)}" style="width:100%;max-width:${maxW||300}px;max-height:230px;height:auto" role="img" aria-label="${esc(lab)}">${inner}</svg>`;}
+const SEG=(a,b,cls='pline')=>`<line class="${cls}" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`;
+const TX=(p,t,dx=0,dy=0,cls='ptl')=>`<text class="${cls}" x="${f1(p[0]+dx)}" y="${f1(p[1]+dy)}">${t}</text>`;
+/* one angle with a custom label */
+function figAngle(a,lab){const O=[0,0],A=dP(O,0,120),B=dP(O,a,120);return fitSVG([O,A,B,[-20,0]],SEG(O,A)+SEG(O,B)+arcAt(O,0,a,26,'hlA',lab,44),`An angle marked ${lab}`,240);}
+/* rays from one point dividing a turn: parts = [[deg,label],...] */
+function figFan(parts,base){const O=[0,0],cols=['hlA','hlB','hlC','hlD'],R=125;let a=0,inner='';const bounds=[];
+  parts.forEach(([d,l],i)=>{inner+=arcAt(O,a,a+d,22+(i%2)*8,cols[i%4],l,d<40?78:52);a+=d;bounds.push(a);});
+  let rays=base===180?bounds.slice(0,-1):base===90?[0].concat(bounds):[0].concat(bounds.slice(0,-1));
+  if(base===180)inner=SEG(dP(O,180,R),dP(O,0,R))+inner;rays.forEach(d=>inner+=SEG(O,dP(O,d,R)));
+  const pts=[O,[-R,-R*(base===360?1:0.6)],[R,base===360?R:20]];return fitSVG(pts,inner+`<circle class="pdot" cx="0" cy="0" r="3"/>`,base===180?'Angles on a straight line':base===90?'A right angle split in two':'Angles around a point',280);}
+/* triangle from two angles at B (left) and C (right); labels {A,B,C,ext} */
+function figTri(B,C,lab,ext){const Bp=[0,0],Cp=[200,0],A=180-B-C,BA=200*Math.sin(C*R2D)/Math.sin(A*R2D),Ap=dP(Bp,B,BA),D=[290,0];
+  let inner=SEG(Bp,Cp)+SEG(Cp,Ap)+SEG(Ap,Bp)+(ext?SEG(Cp,D,'tl'):'');
+  inner+=arcAt(Bp,0,B,24,'hlA',lab.B,42)+arcAt(Cp,180-C,180,24,'hlB',lab.C,42)+arcAt(Ap,180+B,360-C,20,'hlC',lab.A,38);
+  if(ext)inner+=arcAt(Cp,0,180-C,30,'hlD',lab.ext,50);
+  inner+=TX(Bp,'B',-16,14)+TX(Cp,'C',-2,18)+TX(Ap,'A',-4,-10)+(ext?TX(D,'D',-6,18):'');
+  return fitSVG([Bp,Cp,Ap].concat(ext?[D]:[]),inner,'Triangle ABC',300);}
+/* triangle from three sides with side labels */
+function figTriSides(a,b,c,labs){const x=(a*a+c*c-b*b)/(2*a),y=Math.sqrt(Math.max(1,c*c-x*x)),k=200/Math.max(a,b,c),Bp=[0,0],Cp=[a*k,0],Ap=[x*k,-y*k];
+  const mid=(p,q,dx,dy)=>TX([(p[0]+q[0])/2,(p[1]+q[1])/2],'',dx,dy);
+  return fitSVG([Bp,Cp,Ap],SEG(Bp,Cp)+SEG(Cp,Ap)+SEG(Ap,Bp)+TX([(Bp[0]+Cp[0])/2,0],labs[0],-8,20,'sidel')+TX([(Cp[0]+Ap[0])/2,(Cp[1]+Ap[1])/2],labs[1],10,0,'sidel')+TX([(Bp[0]+Ap[0])/2,(Bp[1]+Ap[1])/2],labs[2],-34,0,'sidel'),'Triangle with its sides marked',280);}
+function figRight(a,b,labs){const k=180/Math.max(a,b),P=[0,0],Q=[a*k,0],R=[0,-b*k];
+  return fitSVG([P,Q,R],SEG(P,Q)+SEG(Q,R)+SEG(R,P)+arcAt(P,0,90,14,'hlA')+TX([a*k/2,0],labs[0],-8,20,'sidel')+TX([0,-b*k/2],labs[1],-30,4,'sidel')+TX([a*k/2,-b*k/2],labs[2],10,-6,'sidel'),'Right-angled triangle',260);}
+function figRect(l,b){return fitSVG([[0,0],[220,-110]],`<rect class="shf" x="0" y="-110" width="220" height="110"/>`+TX([110,-110],l,-16,-8,'sidel')+TX([220,-55],b,8,4,'sidel'),'Rectangle',260);}
+function figCircle(lab){return fitSVG([[-80,-80],[80,80]],`<circle class="shf" cx="0" cy="0" r="75"/>`+SEG([0,0],[75,0],'tl')+`<circle class="pdot" cx="0" cy="0" r="3"/>`+TX([37,0],lab,-10,-8,'sidel'),'Circle with radius',200);}
+function figTriArea(b,h){return fitSVG([[0,0],[220,-120]],`<path class="shf" d="M0 0L220 0L150 -120Z"/>`+SEG([150,-120],[150,0],'dashl')+TX([110,0],b,-14,20,'sidel')+TX([150,-60],h,8,4,'sidel'),'Triangle with base and height',260);}
+/* parallel-lines diagram for one question */
+function figPar(t,lab,hl){return parSVG({t1:t,act:1,only:true,lab,hl});}
+/* ---------- Class 5 angle questions, each with a picture ---------- */
+function genAng5(){const t=pick([35,40,45,50,55,60,65,70,75,80,100,110,115,120,125,130]),r=Math.random();
+  if(r<.4){const k=pick(Object.keys(PAIRS).filter(x=>x!=='lin')),[a,b]=pick(PAIRS[k][3]);const va=angVal(t,a),vb=angVal(t,b);
+    return {q:`AB ∥ CD. ∠${a} = ${va}°. ∠${a} and ∠${b} are ${PAIRS[k][0].toLowerCase()}. Find ∠${b}.`,vis:figPar(t,{[a]:va+'°',[b]:'?'},{[a]:'hlA',[b]:'hlB'}),a:vb+'°',o:strOpts(vb+'°',shuffle([(180-vb)+'°',(90-vb>0?90-vb:vb+10)+'°',(360-vb)+'°'].filter(x=>x!==vb+'°'))),why:`${PAIRS[k][0]} are ${PAIRS[k][2]}.`};}
+  if(r<.65){const k=pick(Object.keys(PAIRS).filter(x=>x!=='lin')),[a,b]=pick(PAIRS[k][3]);return {q:`AB ∥ CD. What kind of pair are the two marked angles, ∠${a} and ∠${b}?`,vis:figPar(t,{[a]:'∠'+a,[b]:'∠'+b},{[a]:'hlA',[b]:'hlB'}),a:PAIRS[k][0],o:shuffle(shuffle(['corr','altI','coI','vert','altE'].filter(x=>x!==k)).slice(0,3).concat([k])).map(x=>PAIRS[x][0]),why:`${PAIRS[k][0]}: ${PAIRS[k][1]}.`};}
+  if(r<.8){const [a,b]=pick(PAIRS.lin[3]),va=angVal(t,a),vb=angVal(t,b);return {q:`∠${a} = ${va}°. ∠${a} and ∠${b} make a straight line. Find ∠${b}.`,vis:figPar(t,{[a]:va+'°',[b]:'?'},{[a]:'hlA',[b]:'hlB'}),a:vb+'°',o:strOpts(vb+'°',shuffle([va+'°',(360-va)+'°',(90-va>0?90-va:va-10)+'°'].filter(x=>x!==vb+'°'))),why:`A linear pair adds up to 180°: 180 − ${va} = ${vb}.`};}
+  if(r<.9){const x=rand(20,160);return {q:`Two angles make a straight line. One is ${x}°. What is the other?`,vis:figFan([[x,x+'°'],[180-x,'?']],180),a:(180-x)+'°',o:strOpts((180-x)+'°',shuffle([x+'°',(360-x)+'°',(90-x>0?90-x:x-10)+'°'].filter(y=>y!==(180-x)+'°'))),why:`Angles on a straight line add up to 180°: 180 − ${x} = ${180-x}.`};}
+  const v=pick([rand(15,85),90,rand(95,175)]);return {q:'What kind of angle is this?',vis:figAngle(v,v+'°'),a:angleKind(v),o:['acute angle','right angle','obtuse angle','straight angle'],why:'Acute < 90°, right = 90°, obtuse between 90° and 180°.'};}
+function quizNotation(){if(Math.random()<.5){const v=pick([rand(15,85),90,rand(95,175)]);return {q:'What kind of angle is this?',vis:figAngle(v,v+'°'),a:angleKind(v),o:['acute angle','right angle','obtuse angle','straight angle'],why:'Acute < 90°, right = 90°, obtuse between 90° and 180°, straight = 180°.'};}
+  const L=shuffle(['A','B','C','D','E','F','P','Q','R','X','Y','O']).slice(0,3),[a,o,b]=L,v=rand(30,150),O=[0,0],A=dP(O,v,120),B=dP(O,0,140);
+  const vis=fitSVG([O,A,B],SEG(O,A)+SEG(O,B)+arcAt(O,0,v,26,'hlA','?',44)+TX(O,o,-16,14)+TX(A,a,6,-4)+TX(B,b,-6,18),`Angle with vertex ${o}`,240),ans=`∠${a}${o}${b}`;
+  return {q:'What is the name of the marked angle?',vis,a:ans,o:uniqOpts(ans,[`∠${o}${a}${b}`,`∠${a}${b}${o}`,`∠${o}${b}${a}`]),why:`The vertex ${o} goes in the middle: ∠${a}${o}${b} (or ∠${b}${o}${a}).`};}
+function quizStraight(){if(Math.random()<.35){const a=rand(40,100),b=rand(40,140),x=360-a-b-90;if(x>15)return {q:'Find x. (All the angles around a point.)',vis:figFan([[90,'90°'],[a,a+'°'],[b,b+'°'],[x,'x']],360),a:x+'°',o:strOpts(x+'°',shuffle([(180-a-b>0?180-a-b:x+20)+'°',(x+10)+'°',(a+b)+'°'].filter(y=>y!==x+'°'))),why:`Around a point = 360°: 360 − 90 − ${a} − ${b} = ${x}.`};}
+  const a=rand(20,80),b=rand(20,80);return {q:'Find x. (The angles are on a straight line.)',vis:figFan([[a,a+'°'],[b,b+'°'],[180-a-b,'x']],180),a:(180-a-b)+'°',o:strOpts((180-a-b)+'°',shuffle([(360-a-b)+'°',(a+b)+'°',(90-a>0?90-a:a)+'°'].filter(y=>y!==(180-a-b)+'°'))),why:`On a straight line = 180°: 180 − ${a} − ${b} = ${180-a-b}.`};}
+/* ---------- Class 6/7 geometry questions, each with a picture ---------- */
+function genGeo(){const r=Math.random();
+  if(r<.13){const a=rand(15,75);return {q:`The whole angle is 90°. One part is ${a}°. Find the other part (the complement).`,vis:figFan([[a,a+'°'],[90-a,'?']],90),a:(90-a)+'°',o:strOpts((90-a)+'°',shuffle([(180-a)+'°',a+'°',(90+a)+'°'].filter(y=>y!==(90-a)+'°'))),why:`Complementary angles add to 90°: 90 − ${a} = ${90-a}.`};}
+  if(r<.26){const a=rand(20,160);return {q:`Find the supplement of ${a}° (they make a straight line).`,vis:figFan([[a,a+'°'],[180-a,'?']],180),a:(180-a)+'°',o:strOpts((180-a)+'°',shuffle([(90-a>0?90-a:a+10)+'°',a+'°',(360-a)+'°'].filter(y=>y!==(180-a)+'°'))),why:`Supplementary angles add to 180°: 180 − ${a} = ${180-a}.`};}
+  if(r<.4){const B=rand(30,80),C=rand(30,150-B),A=180-B-C;return {q:`In triangle ABC, ∠B = ${B}° and ∠C = ${C}°. Find ∠A.`,vis:figTri(B,C,{B:B+'°',C:C+'°',A:'?'}),a:A+'°',o:strOpts(A+'°',shuffle([(A+10)+'°',(360-B-C)+'°',(B+C)+'°'].filter(y=>y!==A+'°'))),why:`The angles of a triangle add to 180°: 180 − ${B} − ${C} = ${A}.`};}
+  if(r<.5){const v=pick([rand(15,85),90,rand(95,175)]);return {q:'What kind of angle is this?',vis:figAngle(v,v+'°'),a:angleKind(v),o:['acute angle','right angle','obtuse angle','straight angle'],why:'Acute < 90°, right = 90°, obtuse between 90° and 180°.'};}
+  if(r<.6){const B=rand(35,75),C=rand(35,75),A=180-B-C;return {q:`∠A = ${A}° and ∠B = ${B}°. Side BC is extended to D. Find the exterior angle ∠ACD.`,vis:figTri(B,C,{A:A+'°',B:B+'°',C:'',ext:'?'},true),a:(A+B)+'°',o:strOpts((A+B)+'°',shuffle([C+'°',(180-A)+'°',(A+B+10)+'°'].filter(y=>y!==(A+B)+'°'))),why:`An exterior angle equals the two opposite interior angles added: ${A} + ${B} = ${A+B}.`};}
+  if(r<.7){const [a,b,c]=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]]);return {q:`Find the longest side of this right-angled triangle.`,vis:figRight(a,b,[a+' cm',b+' cm','?']),a:c+' cm',o:strOpts(c+' cm',shuffle([(a+b)+' cm',(c+1)+' cm',(c-1)+' cm'])),why:`Pythagoras: ${a}² + ${b}² = ${a*a+b*b} = ${c}².`};}
+  if(r<.8){const s=pick([[5,5,5],[6,6,4],[4,5,6],[7,7,9],[3,8,9],[6,4,6]]);return {q:'What kind of triangle is this (by its sides)?',vis:figTriSides(s[0],s[1],s[2],s.map(x=>x+' cm')),a:triKindS(s),o:['equilateral','isosceles','scalene'],why:'Equilateral: 3 equal sides; isosceles: 2 equal; scalene: none equal.'};}
+  const rr=pick([7,14,21]),l=rand(4,15),b=rand(3,12),k=Math.random();
+  if(k<.33)return {q:`Find the circumference of this circle. (π = 22/7)`,vis:figCircle(`r = ${rr} cm`),a:(2*22/7*rr)+' cm',o:strOpts((2*22/7*rr)+' cm',shuffle([(22/7*rr*rr)+' cm',(22/7*rr)+' cm',(2*rr)+' cm'])),why:`C = 2πr = 2 × 22/7 × ${rr} = ${2*22/7*rr}.`};
+  if(k<.66)return {q:`Find the area of this rectangle.`,vis:figRect(l+' cm',b+' cm'),a:(l*b)+' cm²',o:strOpts((l*b)+' cm²',shuffle([(2*(l+b))+' cm²',(l+b)+' cm²',(l*b+l)+' cm²'])),why:`Area = l × b = ${l} × ${b} = ${l*b}.`};
+  return {q:`Find the area of this triangle.`,vis:figTriArea(`base ${2*b} cm`,`height ${l} cm`),a:(b*l)+' cm²',o:strOpts((b*l)+' cm²',shuffle([(2*b*l)+' cm²',(2*b+l)+' cm²',(b*l+2)+' cm²'])),why:`Area = ½ × base × height = ½ × ${2*b} × ${l} = ${b*l}.`};}
 Object.assign(M_,{par8:{name:'Find all 8 angles',desc:'Know one angle, then use vertically opposite, linear pair and corresponding angles.',pick:()=>[],make:c=>mPar8(c),quiz:()=>genAng5()},
   parPair:{name:'Angle pairs',desc:'Corresponding, alternate and vertically opposite angles are equal. Co-interior angles add to 180°.',pick:()=>[],make:c=>mParPair(c),quiz:()=>genAng5()},
-  notation:{name:'Naming angles',desc:'∠ABC: the vertex letter goes in the middle.',pick:()=>[],make:c=>mNotation(c),quiz:()=>{const v=rand(5,175);return {q:`What kind of angle is ${v}°?`,a:angleKind(v),o:['acute angle','right angle','obtuse angle','straight angle'].concat(v===90?[]:[]),why:'Acute < 90°, right = 90°, obtuse between 90° and 180°.'};}},
-  straight:{name:'Straight line and full turn',desc:'Angles on a straight line add to 180°. Angles around a point add to 360°.',pick:()=>[],make:c=>mStraight(c),quiz:()=>{const a=rand(20,80),b=rand(20,80);return {q:`${a}°, ${b}° and x are on a straight line. Find x.`,a:(180-a-b)+'°',o:strOpts((180-a-b)+'°',shuffle([(360-a-b)+'°',(a+b)+'°',(90-a>0?90-a:a)+'°'])),why:`180 − ${a} − ${b} = ${180-a-b}.`};}}});
+  notation:{name:'Naming angles',desc:'∠ABC: the vertex letter goes in the middle.',pick:()=>[],make:c=>mNotation(c),quiz:()=>quizNotation()},
+  straight:{name:'Straight line and full turn',desc:'Angles on a straight line add to 180°. Angles around a point add to 360°.',pick:()=>[],make:c=>mStraight(c),quiz:()=>quizStraight()}});
 ADV[5]={...ADV[5],angles5:['notation','straight','parPair','par8']};ADV_LABEL.angles5='Angles and parallel lines';
 ADV_PATH[5]=ADV_PATH[5]||{};ADV_PATH[5].angles5=['Class 4: kinds of angles and measuring with a protractor.','Naming angles, straight line and full turn, angle pairs with parallel lines.','Class 6 and 7: triangles and the geometry lab.'];
 
@@ -2045,9 +2095,9 @@ function renderShapes(){$('#panel').innerHTML=labShell('Where do the formulas co
   $('#shT').onclick=e=>{const b=e.target.closest('button');if(b)pickS(+b.dataset.i);};$('#shNext').onclick=()=>{stg++;stage();};$('#shPrev').onclick=()=>{stg--;stage();};$('#shAll').onclick=()=>{stg=S0().steps.length-1;stage();};pickS(0);
   const keep=[...$('#panel').childNodes];mcActivity({title:'Formula practice',hint:'Which formula, and what answer?',gen:genShape});const card=$('#panel').firstElementChild;$('#panel').innerHTML='';keep.forEach(n=>$('#panel').appendChild(n));$('#panel').appendChild(card);}
 function genShape(){const S=pick(SHAPES10),F=pick(S.fs),v={};S.dims.forEach(([k])=>v[k]=['r'].includes(k)?pick([7,14,21]):rand(2,12));if(S.k==='trap'&&v.a===v.b)v.b++;
-  if(Math.random()<.4){const others=shuffle(SHAPES10.flatMap(s=>s.fs.map(f=>f[1])).filter(x=>x!==F[1])).slice(0,3);return {q:`Which formula gives the ${F[0].toLowerCase()} of a ${S.n.toLowerCase()}?`,a:F[1],o:uniqOpts(F[1],others),why:S.steps[S.steps.length-1].replace(/\*\*/g,'')};}
+  const vis=`<div class="qshape">${S.draw()}</div>`;if(Math.random()<.4){const others=shuffle(SHAPES10.flatMap(s=>s.fs.map(f=>f[1])).filter(x=>x!==F[1])).slice(0,3);return {q:`Which formula gives the ${F[0].toLowerCase()} of a ${S.n.toLowerCase()}?`,vis,a:F[1],o:uniqOpts(F[1],others),why:S.steps[S.steps.length-1].replace(/\*\*/g,'')};}
   const a=+N(F[2](v)),un=`cm${F[3]}`;const wrong=[a*2,a/2,a+S.dims.length*2,S.fs.length>1?+N(S.fs.find(f=>f!==F)[2](v)):a+10].filter(x=>x>0&&x!==a&&Number.isFinite(x));
-  return {q:`${S.n} with ${S.dims.map(([k,lab])=>`${lab} ${v[k]} cm`).join(', ')}. Find the ${F[0].toLowerCase()}${/π/.test(F[1])?' (π = 22/7)':''}.`,a:`${fmt(a)} ${un}`,o:uniqOpts(`${fmt(a)} ${un}`,wrong.map(x=>`${fmt(+N(x))} ${un}`)),why:`${F[1]}.`};}
+  return {vis,q:`${S.n} with ${S.dims.map(([k,lab])=>`${lab} ${v[k]} cm`).join(', ')}. Find the ${F[0].toLowerCase()}${/π/.test(F[1])?' (π = 22/7)':''}.`,a:`${fmt(a)} ${un}`,o:uniqOpts(`${fmt(a)} ${un}`,wrong.map(x=>`${fmt(+N(x))} ${un}`)),why:`${F[1]}.`};}
 /* ---------- Class 7 Advanced: mensuration problems ---------- */
 const figBox=(l,b,lab)=>`<div class="center"><svg class="graph shp" viewBox="0 0 280 150" width="280" role="img" aria-label="${lab}"><rect class="sh" x="40" y="25" width="200" height="95"/>${T_(140,18,l)}${T_(258,76,b)}</svg></div>`;
 function mMensRect(c){const l=rand(12,60),b=rand(8,l-2),r=pick([5,8,10,12,15,20]),P=2*(l+b),A=l*b;
